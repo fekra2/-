@@ -1487,6 +1487,380 @@
       text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;
     }
     /* -------------------- نهاية القسم 6: rooms-games.css ----------------------- */
+
+    /* === Tiered Luxury Level Badges (1–99, upgrades every 10 levels) === */
+    .lvl-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 19px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      vertical-align: middle;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 1px 4px rgba(15,23,42,0.18);
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.35);
+    }
+    .lvl-badge.compact {
+      height: 17px;
+      padding: 0 5.5px;
+      font-size: 9.8px;
+      gap: 2px;
+    }
+    .lvl-badge.lg {
+      height: 24px;
+      padding: 0 10px;
+      font-size: 12px;
+      gap: 4px;
+    }
+    .lvl-badge .lvl-ico {
+      width: 10px;
+      height: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lvl-badge.lg .lvl-ico { width: 13px; height: 13px; }
+    .lvl-badge .lvl-ico svg { width: 100%; height: 100%; display: block; }
+    /* 1–9: Slate Bronze */
+    .lvl-t0 { background: linear-gradient(135deg, #64748b, #475569); border-color: rgba(226,232,240,0.35); }
+    /* 10–19: Steel Blue */
+    .lvl-t1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-color: rgba(147,197,253,0.55); box-shadow: 0 2px 7px rgba(59,130,246,0.32); }
+    /* 20–29: Emerald */
+    .lvl-t2 { background: linear-gradient(135deg, #10b981, #047857); border-color: rgba(110,231,183,0.55); box-shadow: 0 2px 8px rgba(16,185,129,0.35); }
+    /* 30–39: Amethyst */
+    .lvl-t3 { background: linear-gradient(135deg, #8b5cf6, #6d28d9); border-color: rgba(196,181,253,0.6); box-shadow: 0 2px 9px rgba(139,92,246,0.4); }
+    /* 40–49: Sapphire Cyan */
+    .lvl-t4 { background: linear-gradient(135deg, #06b6d4, #0369a1); border-color: rgba(103,232,249,0.65); box-shadow: 0 2px 10px rgba(6,182,212,0.42); }
+    /* 50–59: Ruby Rose */
+    .lvl-t5 { background: linear-gradient(135deg, #f43f5e, #be123c); border-color: rgba(253,164,175,0.68); box-shadow: 0 2px 11px rgba(244,63,94,0.45); }
+    /* 60–69: Molten Amber */
+    .lvl-t6 { background: linear-gradient(135deg, #f97316, #b45309); border-color: rgba(253,186,116,0.75); box-shadow: 0 2px 12px rgba(249,115,22,0.48); }
+    /* 70–79: Royal Gold */
+    .lvl-t7 {
+      background: linear-gradient(135deg, #fde047, #d97706 55%, #b45309);
+      color: #271300;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.35);
+      border-color: rgba(254,240,138,0.9);
+      box-shadow: 0 2px 13px rgba(245,158,11,0.52), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    /* 80–89: Diamond Platinum */
+    .lvl-t8 {
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 30%, #818cf8 65%, #c4b5fd 100%);
+      color: #0f172a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+      border-color: rgba(255,255,255,0.92);
+      box-shadow: 0 2px 14px rgba(129,140,248,0.58), inset 0 1px 1px rgba(255,255,255,0.85);
+    }
+    /* 90–98: Mythic Obsidian Gold */
+    .lvl-t9 {
+      background: linear-gradient(135deg, #1e1b4b, #4c1d95 50%, #991b1b);
+      color: #fde68a;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.65);
+      border-color: rgba(251,191,36,0.9);
+      box-shadow: 0 0 12px rgba(251,191,36,0.5), 0 2px 10px rgba(76,29,149,0.55);
+    }
+    .lvl-t9::after, .lvl-t99::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 22%, rgba(255,255,255,0.55) 48%, transparent 72%);
+      transform: translateX(-140%);
+      animation: lvlShimmer 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    /* 99: Ultimate Royal Crown */
+    .lvl-t99 {
+      background: linear-gradient(125deg, #facc15 0%, #f59e0b 24%, #a855f7 52%, #ec4899 76%, #facc15 100%);
+      background-size: 260% 260%;
+      color: #fffef5;
+      text-shadow: 0 1px 2px rgba(30,10,40,0.55);
+      border: 1.5px solid #fef08a;
+      box-shadow: none;
+      animation: lvlCrownFlow 4.2s ease infinite;
+    }
+    .lvl-t99 .lvl-ico svg { filter: none; }
+    @keyframes lvlShimmer {
+      0%, 100% { transform: translateX(-140%); }
+      45%, 65% { transform: translateX(140%); }
+    }
+    @keyframes lvlCrownFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes lvlCrownPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(250,204,21,0.58), 0 0 20px rgba(168,85,247,0.38), inset 0 1px 1px rgba(255,255,255,0.65); }
+      50% { box-shadow: 0 0 18px rgba(250,204,21,0.88), 0 0 28px rgba(236,72,153,0.55), inset 0 1px 2px rgba(255,255,255,0.9); }
+    }
+    .xp-bar-fill.is-max {
+      background: linear-gradient(90deg, #facc15, #f59e0b, #a855f7, #ec4899, #facc15) !important;
+      background-size: 240% 100% !important;
+      animation: lvlCrownFlow 3.5s linear infinite;
+      box-shadow: 0 0 10px rgba(250,204,21,0.55);
+    }
+    .topbar-user-pill { gap: 5px; }
+    .topbar-user-pill .lvl-badge { height: 16px; padding: 0 5px; font-size: 9.2px; }
+    .friend-name { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .admin-user-name { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    #profileNameVal { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    #activeChatTitle { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    body.dark-theme .lvl-badge { box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+    body.dark-theme .lvl-t99 { box-shadow: none; }
+
+
+    /* === Level Game Pass & Cosmetics === */
+    .gp-entry-btn {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(99,102,241,0.28);
+      background: linear-gradient(135deg, rgba(63,99,246,0.10), rgba(168,85,247,0.10));
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+      font-family: inherit;
+      text-align: right;
+    }
+    .gp-entry-btn:active { transform: scale(0.985); }
+    .gp-entry-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .gp-entry-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #a855f7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gp-entry-title { font-size: 13.5px; font-weight: 800; color: var(--text-dark); }
+    .gp-entry-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .gp-entry-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(63,99,246,0.14);
+      color: #3f63f6;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    body.dark-theme .gp-entry-btn {
+      background: linear-gradient(135deg, rgba(63,99,246,0.18), rgba(168,85,247,0.18));
+      border-color: rgba(168,85,247,0.38);
+    }
+    body.dark-theme .gp-entry-title { color: #f8fafc; }
+    body.dark-theme .gp-entry-pill { background: rgba(168,85,247,0.25); color: #e9d5ff; }
+
+    .gp-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .gp-tabs::-webkit-scrollbar { display: none; }
+    .gp-tab {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-soft, #f1f5f9);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gp-tab.active {
+      background: linear-gradient(135deg, #3f63f6, #7c3aed);
+      border-color: transparent;
+      color: #fff;
+    }
+    body.dark-theme .gp-tab { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #cbd5e1; }
+    body.dark-theme .gp-tab.active { color: #fff; }
+
+    .gp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 2px 1px 6px;
+    }
+    .gp-card {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--card-bg, #fff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: border-color 0.18s ease;
+    }
+    .gp-card.locked { opacity: 0.62; }
+    .gp-card.equipped { border-color: #16a34a; background: rgba(22,163,74,0.06); }
+    body.dark-theme .gp-card { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); }
+    body.dark-theme .gp-card.equipped { border-color: #22c55e; background: rgba(34,197,94,0.12); }
+    .gp-preview {
+      width: 100%;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: rgba(148,163,184,0.09);
+      overflow: hidden;
+      padding: 4px;
+    }
+    .gp-item-name { font-size: 12px; font-weight: 800; color: var(--text-dark); line-height: 1.25; }
+    body.dark-theme .gp-item-name { color: #f1f5f9; }
+    .gp-item-req { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+    .gp-item-btn {
+      width: 100%;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .gp-item-btn.equip { background: linear-gradient(135deg, #3f63f6, #6366f1); color: #fff; }
+    .gp-item-btn.unequip { background: rgba(22,163,74,0.16); color: #15803d; border: 1px solid rgba(22,163,74,0.4); }
+    body.dark-theme .gp-item-btn.unequip { color: #86efac; }
+    .gp-item-btn.locked { background: rgba(148,163,184,0.16); color: var(--text-muted); cursor: not-allowed; }
+
+    /* === Avatar Frames === */
+    .avatar-frame { position: relative; border-radius: 50%; padding: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .frame-bronze { padding: 3px; background: linear-gradient(135deg, #cd7f32, #78350f) !important; }
+    .frame-sky { padding: 3px; background: linear-gradient(135deg, #38bdf8, #0284c7) !important; }
+    .frame-emerald { padding: 3px; background: linear-gradient(135deg, #34d399, #047857) !important; }
+    .frame-violet { padding: 3px; background: linear-gradient(135deg, #a855f7, #6d28d9) !important; }
+    .frame-ruby { padding: 3px; background: linear-gradient(135deg, #fb7185, #be123c) !important; }
+    .frame-gold { padding: 3.5px; background: linear-gradient(135deg, #fef08a, #d97706, #b45309) !important; }
+    .frame-diamond { padding: 3.5px; background: linear-gradient(135deg, #e0f2fe, #38bdf8, #818cf8, #e879f9) !important; }
+    .frame-royal {
+      padding: 4px;
+      background: linear-gradient(125deg, #facc15, #f59e0b, #a855f7, #ec4899, #facc15) !important;
+      background-size: 260% 260% !important;
+      animation: lvlCrownFlow 4s ease infinite;
+    }
+    .profile-big-avatar.frame-bronze,
+    .profile-big-avatar.frame-sky,
+    .profile-big-avatar.frame-emerald,
+    .profile-big-avatar.frame-violet,
+    .profile-big-avatar.frame-ruby,
+    .profile-big-avatar.frame-gold,
+    .profile-big-avatar.frame-diamond,
+    .profile-big-avatar.frame-royal {
+      border: 4px solid transparent !important;
+      background-clip: padding-box;
+      outline: 3.5px solid transparent;
+    }
+    .profile-big-avatar.frame-bronze { border-color: #cd7f32 !important; }
+    .profile-big-avatar.frame-sky { border-color: #0ea5e9 !important; }
+    .profile-big-avatar.frame-emerald { border-color: #10b981 !important; }
+    .profile-big-avatar.frame-violet { border-color: #9333ea !important; }
+    .profile-big-avatar.frame-ruby { border-color: #e11d48 !important; }
+    .profile-big-avatar.frame-gold { border-color: #eab308 !important; }
+    .profile-big-avatar.frame-diamond { border-color: #67e8f9 !important; outline: 2.5px solid #818cf8; }
+    .profile-big-avatar.frame-royal { border-color: #facc15 !important; outline: 3px solid #a855f7; }
+
+    .player-avatar.has-frame { box-sizing: border-box; }
+    .player-avatar.frame-bronze { border: 2.5px solid #cd7f32 !important; }
+    .player-avatar.frame-sky { border: 2.5px solid #0ea5e9 !important; }
+    .player-avatar.frame-emerald { border: 2.5px solid #10b981 !important; }
+    .player-avatar.frame-violet { border: 2.5px solid #9333ea !important; }
+    .player-avatar.frame-ruby { border: 2.5px solid #e11d48 !important; }
+    .player-avatar.frame-gold { border: 2.5px solid #eab308 !important; }
+    .player-avatar.frame-diamond { border: 2.5px solid #67e8f9 !important; outline: 1.5px solid #818cf8; }
+    .player-avatar.frame-royal { border: 2.5px solid #facc15 !important; outline: 2px solid #a855f7; }
+
+    .gp-mini-av {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #334155, #1e293b);
+      color: #fff; font-weight: 800; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* === Name Colors === */
+    .nc_blue { color: #2563eb !important; }
+    body.dark-theme .nc_blue { color: #60a5fa !important; }
+    .nc_emerald { color: #059669 !important; }
+    body.dark-theme .nc_emerald { color: #34d399 !important; }
+    .nc_purple { color: #7c3aed !important; }
+    body.dark-theme .nc_purple { color: #c084fc !important; }
+    .nc_fire { background: linear-gradient(90deg, #ef4444, #f97316, #eab308); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .nc_gold { background: linear-gradient(90deg, #b45309, #f59e0b, #fde047, #b45309); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .nc_diamond { background: linear-gradient(90deg, #06b6d4, #6366f1, #d946ef); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+    .nc_royal {
+      background: linear-gradient(90deg, #facc15, #f97316, #a855f7, #ec4899, #facc15);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: lvlCrownFlow 4s linear infinite;
+    }
+
+    /* === Custom Title Pill === */
+    .profile-title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(99,102,241,0.14), rgba(168,85,247,0.14));
+      color: #5b21b6;
+      border: 1px solid rgba(139,92,246,0.32);
+    }
+    body.dark-theme .profile-title-pill { color: #e9d5ff; border-color: rgba(196,181,253,0.35); }
+    .profile-title-pill.is-royal {
+      background: linear-gradient(125deg, #facc15, #a855f7, #ec4899);
+      color: #fff;
+      border-color: #fef08a;
+    }
+
+    /* === Profile Card Themes === */
+    .card.ct_night { background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%) !important; border-color: rgba(99,102,241,0.45) !important; color: #f1f5f9; }
+    .card.ct_night .stat-tile, .card.ct_night .xp-box { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.12) !important; }
+    .card.ct_emerald { background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%) !important; border-color: #10b981 !important; }
+    body.dark-theme .card.ct_emerald { background: linear-gradient(160deg, #022c22 0%, #064e3b 100%) !important; border-color: #34d399 !important; }
+    .card.ct_aurora { background: linear-gradient(160deg, #f5f3ff 0%, #fce7f3 100%) !important; border-color: #c084fc !important; }
+    body.dark-theme .card.ct_aurora { background: linear-gradient(160deg, #2e1065 0%, #4c0519 100%) !important; border-color: #e879f9 !important; }
+    .card.ct_gold { background: linear-gradient(160deg, #fefce8 0%, #fef3c7 100%) !important; border-color: #f59e0b !important; }
+    body.dark-theme .card.ct_gold { background: linear-gradient(160deg, #422006 0%, #78350f 100%) !important; border-color: #facc15 !important; }
+    .card.ct_royal { background: linear-gradient(150deg, #fef9c3 0%, #f3e8ff 50%, #fce7f3 100%) !important; border: 2px solid #eab308 !important; }
+    body.dark-theme .card.ct_royal { background: linear-gradient(150deg, #1e1b4b 0%, #3b0764 55%, #500724 100%) !important; border: 2px solid #facc15 !important; }
+    .gp-theme-swatch { width: 100%; height: 100%; border-radius: 7px; border: 1px solid rgba(255,255,255,0.3); }
+
   </style>
 </head>
 <body>
@@ -2246,7 +2620,7 @@
 
       <!-- تبويب 5: حسابي -->
       <section id="tabProfileView" class="hidden-view">
-        <div class="card">
+        <div class="card" id="profileMainCard">
           <div class="profile-header-box">
             <div class="profile-big-avatar" id="profileAvatarWrap" title="اضغط لتغيير الصورة">
               <span id="profileAvatarChar">ف</span>
@@ -2255,6 +2629,7 @@
             <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" />
             <div style="min-width:0;flex:1;">
               <div style="font-size:18px;font-weight:700;" id="profileNameVal">—</div>
+              <div id="profileTitleTag" class="hidden-view"></div>
               <div style="font-size:12.5px;color:var(--text-muted);direction:ltr;text-align:right;" id="profileEmailVal">—</div>
               <div class="room-code-box" style="margin-top:6px;padding:4px 10px;">
                 <span style="font-size:11px;color:var(--text-muted);">الآيدي الخاص بك:</span>
@@ -2280,6 +2655,18 @@
             </div>
             <div class="xp-bar-track"><div class="xp-bar-fill" id="profileXpBar" style="width:0%;"></div></div>
           </div>
+          <button type="button" class="gp-entry-btn" id="openGamePassBtn">
+            <div class="gp-entry-left">
+              <div class="gp-entry-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4.2L12 5l-3 7.2L4.5 8 3 18zm1 2h16a1 1 0 0 0 0-2H4a1 1 0 0 0 0 2z"/></svg>
+              </div>
+              <div>
+                <div class="gp-entry-title">باس المستوى والمزايا (Game Pass)</div>
+                <div class="gp-entry-sub">إطارات الصورة، ألوان الاسم، الألقاب وخلفيات البطاقة</div>
+              </div>
+            </div>
+            <span class="gp-entry-pill" id="gpUnlockedCountPill">0 / 28</span>
+          </button>
           <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">الألقاب والشارات</div>
           <div class="badges-wrap" id="profileBadgesWrap"></div>
           <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">آخر المباريات</div>
@@ -2650,6 +3037,29 @@
         </div>
       </div>
       <button type="button" class="btn-primary" id="closeGuideModalBtn">فهمت، إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة باس المستوى والمزايا (Game Pass) -->
+  <div class="modal-backdrop" id="gamePassModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div class="modal-title" style="margin:0;">باس المستوى والمزايا</div>
+        <span id="gpModalLevelBadge"></span>
+      </div>
+      <div class="modal-sub" id="gpModalSub" style="margin-bottom:10px;">كل ما ارتفع مستواك تفتح مزايا جديدة وتقدر تجهّزها أو تشيلها بأي وقت.</div>
+      <div class="gp-tabs" id="gpTabs">
+        <button type="button" class="gp-tab active" data-cat="all">الكل</button>
+        <button type="button" class="gp-tab" data-cat="frame">الإطارات</button>
+        <button type="button" class="gp-tab" data-cat="nameColor">ألوان الاسم</button>
+        <button type="button" class="gp-tab" data-cat="title">الألقاب</button>
+        <button type="button" class="gp-tab" data-cat="cardTheme">خلفية البطاقة</button>
+      </div>
+      <div class="gp-grid" id="gpGrid"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-secondary" id="gpClearAllBtn" style="flex:1;height:42px;font-size:12.5px;">إزالة الكل</button>
+        <button type="button" class="btn-primary" id="closeGamePassBtn" style="flex:1.4;height:42px;">إغلاق</button>
+      </div>
     </div>
   </div>
 
@@ -3450,6 +3860,7 @@
         if (idx === -1) return null;
         if (patch.name) users[idx].name = patch.name;
         if ('avatarUrl' in patch) users[idx].avatarUrl = patch.avatarUrl || '';
+        if ('cosmetics' in patch) users[idx].cosmetics = patch.cosmetics || {};
         saveUsers(users);
         currentUser = users[idx];
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertUser(currentUser);
@@ -3728,6 +4139,263 @@
     /* القسم 5: نظام الأصدقاء وطلبات الصداقة الحقيقية (friends.js)                */
     /* بدون أي أسماء وهمية — قبول / رفض / إلغاء                                   */
     /* -------------------------------------------------------------------------- */
+    const LevelModule = (function () {
+      const OWNER_EMAIL = 'heemor14@gmail.com';
+      const MAX_LEVEL = 99;
+      function xpForNext(level) {
+        return 200 + Math.max(0, level) * 35;
+      }
+      function getInfo(score, email) {
+        const isOwner = !!(email && String(email).toLowerCase() === OWNER_EMAIL);
+        if (isOwner) {
+          const maxNeed = xpForNext(MAX_LEVEL - 1);
+          return { level: MAX_LEVEL, tier: 99, currentXp: maxNeed, nextXp: maxNeed, progressPct: 100, isMax: true, isOwner: true };
+        }
+        let rem = Math.max(0, Math.floor(Number(score) || 0));
+        let lvl = 0;
+        while (lvl < MAX_LEVEL) {
+          const need = xpForNext(lvl);
+          if (rem < need) {
+            const tier = Math.min(9, Math.floor(lvl / 10));
+            return { level: lvl, tier, currentXp: rem, nextXp: need, progressPct: Math.min(100, Math.max(0, (rem / need) * 100)), isMax: false, isOwner: false };
+          }
+          rem -= need;
+          lvl++;
+        }
+        const maxNeed = xpForNext(MAX_LEVEL - 1);
+        return { level: MAX_LEVEL, tier: 99, currentXp: maxNeed, nextXp: maxNeed, progressPct: 100, isMax: true, isOwner: false };
+      }
+      function iconForTier(tier) {
+        if (tier === 99) {
+          return '<span class="lvl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4.2L12 5l-3 7.2L4.5 8 3 18zm1 2h16a1 1 0 0 0 0-2H4a1 1 0 0 0 0 2z"/></svg></span>';
+        }
+        if (tier >= 9) {
+          return '<span class="lvl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 5.8L21 9l-4.6 4.4L17.6 20 12 16.9 6.4 20l1.2-6.6L3 9l6.4-1.2L12 2z"/></svg></span>';
+        }
+        if (tier >= 7) {
+          return '<span class="lvl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 10-8 10-8-10 8-10z"/></svg></span>';
+        }
+        return '';
+      }
+      function renderBadge(score, email, sizeClass) {
+        const info = getInfo(score, email);
+        const cls = info.tier === 99 ? 'lvl-t99' : ('lvl-t' + info.tier);
+        const sz = sizeClass ? (' ' + sizeClass) : '';
+        const title = info.tier === 99
+          ? (info.isOwner ? 'المستوى 99 • المالك الملكي' : 'المستوى 99 • الأقصى')
+          : ('المستوى ' + info.level);
+        return `<span class="lvl-badge ${cls}${sz}" title="${title}">${iconForTier(info.tier)}<span>LV.${info.level}</span></span>`;
+      }
+      function renderBadgeForUser(user, sizeClass) {
+        if (!user) return '';
+        return renderBadge(user.score, user.email || user.id, sizeClass);
+      }
+      return { MAX_LEVEL, xpForNext, getInfo, renderBadge, renderBadgeForUser };
+    })();
+
+    const GamePassModule = (function () {
+      const REWARDS = [
+        // Avatar Frames (8)
+        { id: 'frame_bronze', cat: 'frame', req: 1, name: 'إطار برونزي', css: 'frame-bronze' },
+        { id: 'frame_sky', cat: 'frame', req: 5, name: 'إطار سماوي', css: 'frame-sky' },
+        { id: 'frame_emerald', cat: 'frame', req: 10, name: 'إطار زمردي', css: 'frame-emerald' },
+        { id: 'frame_violet', cat: 'frame', req: 20, name: 'إطار بنفسجي', css: 'frame-violet' },
+        { id: 'frame_ruby', cat: 'frame', req: 35, name: 'إطار روبي', css: 'frame-ruby' },
+        { id: 'frame_gold', cat: 'frame', req: 50, name: 'إطار ذهبي فاخر', css: 'frame-gold' },
+        { id: 'frame_diamond', cat: 'frame', req: 70, name: 'إطار ألماسي', css: 'frame-diamond' },
+        { id: 'frame_royal', cat: 'frame', req: 99, name: 'الإطار الملكي', css: 'frame-royal' },
+        // Name Colors (7)
+        { id: 'nc_blue', cat: 'nameColor', req: 3, name: 'اسم أزرق ملكي', css: 'nc_blue' },
+        { id: 'nc_emerald', cat: 'nameColor', req: 12, name: 'اسم زمردي', css: 'nc_emerald' },
+        { id: 'nc_purple', cat: 'nameColor', req: 25, name: 'اسم بنفسجي', css: 'nc_purple' },
+        { id: 'nc_fire', cat: 'nameColor', req: 40, name: 'اسم ناري متدرج', css: 'nc_fire' },
+        { id: 'nc_gold', cat: 'nameColor', req: 60, name: 'اسم ذهبي فخم', css: 'nc_gold' },
+        { id: 'nc_diamond', cat: 'nameColor', req: 80, name: 'اسم ألماسي', css: 'nc_diamond' },
+        { id: 'nc_royal', cat: 'nameColor', req: 99, name: 'اسم الملوك المتحرك', css: 'nc_royal' },
+        // Titles (8)
+        { id: 't_rookie', cat: 'title', req: 2, name: 'لاعب واعد', text: 'لاعب واعد' },
+        { id: 't_star', cat: 'title', req: 8, name: 'نجم الجلسة', text: 'نجم الجلسة' },
+        { id: 't_hunter', cat: 'title', req: 15, name: 'صياد النقاط', text: 'صياد النقاط' },
+        { id: 't_champ', cat: 'title', req: 30, name: 'بطل التحدي', text: 'بطل التحدي' },
+        { id: 't_carrom', cat: 'title', req: 45, name: 'ملك الكيرم', text: 'ملك الكيرم' },
+        { id: 't_legend', cat: 'title', req: 65, name: 'أسطورة فكرة', text: 'أسطورة فكرة' },
+        { id: 't_master', cat: 'title', req: 85, name: 'حكيم الألعاب', text: 'حكيم الألعاب' },
+        { id: 't_royal', cat: 'title', req: 99, name: 'التاج الملكي', text: 'التاج الملكي', royal: true },
+        // Card Themes (5)
+        { id: 'ct_night', cat: 'cardTheme', req: 10, name: 'سماء الليل', css: 'ct_night', bg: 'linear-gradient(135deg,#0f172a,#312e81)' },
+        { id: 'ct_emerald', cat: 'cardTheme', req: 25, name: 'غابة الزمرد', css: 'ct_emerald', bg: 'linear-gradient(135deg,#10b981,#065f46)' },
+        { id: 'ct_aurora', cat: 'cardTheme', req: 50, name: 'شفق الأرجوان', css: 'ct_aurora', bg: 'linear-gradient(135deg,#a855f7,#ec4899)' },
+        { id: 'ct_gold', cat: 'cardTheme', req: 75, name: 'قصر الذهب', css: 'ct_gold', bg: 'linear-gradient(135deg,#fde047,#b45309)' },
+        { id: 'ct_royal', cat: 'cardTheme', req: 99, name: 'عرش فكرة الملكي', css: 'ct_royal', bg: 'linear-gradient(135deg,#facc15,#a855f7,#ec4899)' }
+      ];
+      const FRAME_CLASSES = REWARDS.filter(r => r.cat === 'frame').map(r => r.css);
+      const NC_CLASSES = REWARDS.filter(r => r.cat === 'nameColor').map(r => r.css);
+      const CT_CLASSES = REWARDS.filter(r => r.cat === 'cardTheme').map(r => r.css);
+      let activeCat = 'all';
+
+      function getUserCosmetics(user) {
+        const c = (user && user.cosmetics && typeof user.cosmetics === 'object') ? user.cosmetics : {};
+        return { frame: c.frame || '', nameColor: c.nameColor || '', title: c.title || '', cardTheme: c.cardTheme || '' };
+      }
+      function byId(id) { return REWARDS.find(r => r.id === id) || null; }
+      function getFrameClass(user) {
+        const c = getUserCosmetics(user);
+        const r = c.frame ? byId(c.frame) : null;
+        return r ? r.css : '';
+      }
+      function getNameColorClass(user) {
+        const c = getUserCosmetics(user);
+        const r = c.nameColor ? byId(c.nameColor) : null;
+        return r ? r.css : '';
+      }
+      function getTitleObj(user) {
+        const c = getUserCosmetics(user);
+        return c.title ? byId(c.title) : null;
+      }
+      function getCardThemeClass(user) {
+        const c = getUserCosmetics(user);
+        const r = c.cardTheme ? byId(c.cardTheme) : null;
+        return r ? r.css : '';
+      }
+      function unlockedCountFor(user) {
+        if (!user) return 0;
+        const lvl = LevelModule.getInfo(user.score, user.email).level;
+        return REWARDS.filter(r => lvl >= r.req).length;
+      }
+      function applyToProfileDOM(user) {
+        if (!user) return;
+        const pill = document.getElementById('gpUnlockedCountPill');
+        if (pill) pill.textContent = unlockedCountFor(user) + ' / ' + REWARDS.length;
+        // Avatar frame
+        const avWrap = document.getElementById('profileAvatarWrap');
+        if (avWrap) {
+          FRAME_CLASSES.forEach(cls => avWrap.classList.remove(cls));
+          const fc = getFrameClass(user);
+          if (fc) avWrap.classList.add(fc);
+        }
+        // Name color
+        const nameEl = document.getElementById('profileNameVal');
+        if (nameEl) {
+          const nc = getNameColorClass(user);
+          const span = nameEl.querySelector('.gp-name-span');
+          if (span) {
+            NC_CLASSES.forEach(cls => span.classList.remove(cls));
+            if (nc) span.classList.add(nc);
+          }
+        }
+        // Title tag
+        const tEl = document.getElementById('profileTitleTag');
+        if (tEl) {
+          const t = getTitleObj(user);
+          if (t) {
+            tEl.className = 'profile-title-pill' + (t.royal ? ' is-royal' : '');
+            tEl.textContent = t.text;
+          } else {
+            tEl.className = 'hidden-view';
+            tEl.textContent = '';
+          }
+        }
+        // Card theme
+        const card = document.getElementById('profileMainCard');
+        if (card) {
+          CT_CLASSES.forEach(cls => card.classList.remove(cls));
+          const ct = getCardThemeClass(user);
+          if (ct) card.classList.add(ct);
+        }
+      }
+      function renderModal() {
+        const me = AuthModule.getCurrentUser();
+        if (!me) return;
+        const fresh = AuthModule.getUsers().find(u => u.email === me.email) || me;
+        const info = LevelModule.getInfo(fresh.score, fresh.email);
+        const eq = getUserCosmetics(fresh);
+        const badgeEl = document.getElementById('gpModalLevelBadge');
+        if (badgeEl) badgeEl.innerHTML = LevelModule.renderBadgeForUser(fresh, 'compact');
+        const subEl = document.getElementById('gpModalSub');
+        if (subEl) subEl.textContent = 'مفتوح لك ' + unlockedCountFor(fresh) + ' من ' + REWARDS.length + ' ميزة — اضغط «تجهيز» أو «إزالة» بأي وقت.';
+        const grid = document.getElementById('gpGrid');
+        if (!grid) return;
+        const list = activeCat === 'all' ? REWARDS : REWARDS.filter(r => r.cat === activeCat);
+        grid.innerHTML = list.map(r => {
+          const unlocked = info.level >= r.req;
+          const isEq = eq[r.cat] === r.id;
+          let prev = '';
+          if (r.cat === 'frame') {
+            prev = '<div class="gp-mini-av ' + r.css + '" style="border:3px solid transparent;' + (r.id === 'frame_bronze' ? 'border-color:#cd7f32;' : r.id === 'frame_sky' ? 'border-color:#0ea5e9;' : r.id === 'frame_emerald' ? 'border-color:#10b981;' : r.id === 'frame_violet' ? 'border-color:#9333ea;' : r.id === 'frame_ruby' ? 'border-color:#e11d48;' : r.id === 'frame_gold' ? 'border-color:#eab308;' : r.id === 'frame_diamond' ? 'border-color:#67e8f9;outline:1.5px solid #818cf8;' : 'border-color:#facc15;outline:2px solid #a855f7;') + '">' + UtilsModule.escapeHtml((fresh.name || 'ف').charAt(0)) + '</div>';
+          } else if (r.cat === 'nameColor') {
+            prev = '<span class="' + r.css + '" style="font-size:14px;font-weight:800;">' + UtilsModule.escapeHtml(fresh.name.split(' ')[0] || 'فكرة') + '</span>';
+          } else if (r.cat === 'title') {
+            prev = '<span class="profile-title-pill' + (r.royal ? ' is-royal' : '') + '">' + r.text + '</span>';
+          } else {
+            prev = '<div class="gp-theme-swatch" style="background:' + r.bg + ';"></div>';
+          }
+          const btn = !unlocked
+            ? '<button type="button" class="gp-item-btn locked" disabled>مغلق • LV.' + r.req + '</button>'
+            : isEq
+              ? '<button type="button" class="gp-item-btn unequip" data-gp-toggle="' + r.id + '">مجهّز ✓ (إزالة)</button>'
+              : '<button type="button" class="gp-item-btn equip" data-gp-toggle="' + r.id + '">تجهيز</button>';
+          return '<div class="gp-card' + (!unlocked ? ' locked' : '') + (isEq ? ' equipped' : '') + '">' +
+            '<div class="gp-preview">' + prev + '</div>' +
+            '<div class="gp-item-name">' + r.name + '</div>' +
+            '<div class="gp-item-req">المستوى ' + r.req + '</div>' +
+            btn +
+          '</div>';
+        }).join('');
+        grid.querySelectorAll('[data-gp-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-gp-toggle');
+            const reward = byId(id);
+            if (!reward) return;
+            const curUser = AuthModule.getCurrentUser();
+            if (!curUser) return;
+            const curFresh = AuthModule.getUsers().find(u => u.email === curUser.email) || curUser;
+            const next = getUserCosmetics(curFresh);
+            if (next[reward.cat] === reward.id) {
+              next[reward.cat] = '';
+              UtilsModule.showToast('تمت إزالة: ' + reward.name);
+            } else {
+              next[reward.cat] = reward.id;
+              UtilsModule.showToast('تم تجهيز: ' + reward.name + ' ✓');
+            }
+            const updated = AuthModule.updateProfileInfo({ cosmetics: next });
+            applyToProfileDOM(updated || curFresh);
+            if (typeof FriendsModule !== 'undefined' && FriendsModule.render) FriendsModule.render();
+            if (typeof DirectChatModule !== 'undefined' && DirectChatModule.renderFriendsList) DirectChatModule.renderFriendsList();
+            if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderLeaderboard) StatsProgressModule.renderLeaderboard();
+            renderModal();
+          });
+        });
+      }
+      function init() {
+        const modal = document.getElementById('gamePassModal');
+        document.getElementById('openGamePassBtn')?.addEventListener('click', () => {
+          renderModal();
+          modal?.classList.add('open');
+        });
+        document.getElementById('closeGamePassBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+        modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+        document.querySelectorAll('#gpTabs .gp-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('#gpTabs .gp-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeCat = tab.getAttribute('data-cat') || 'all';
+            renderModal();
+          });
+        });
+        document.getElementById('gpClearAllBtn')?.addEventListener('click', () => {
+          const updated = AuthModule.updateProfileInfo({ cosmetics: {} });
+          if (updated) applyToProfileDOM(updated);
+          if (typeof FriendsModule !== 'undefined' && FriendsModule.render) FriendsModule.render();
+          if (typeof DirectChatModule !== 'undefined' && DirectChatModule.renderFriendsList) DirectChatModule.renderFriendsList();
+          if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderLeaderboard) StatsProgressModule.renderLeaderboard();
+          renderModal();
+          UtilsModule.showToast('تمت إزالة جميع المزايا');
+        });
+      }
+      init();
+      return { REWARDS, getFrameClass, getNameColorClass, getTitleObj, applyToProfileDOM, renderModal };
+    })();
+
     const FriendsModule = (function () {
       const REQ_KEY = 'fikra_v2_friend_requests';
       let activeSubTab = 'friends'; // 'friends' | 'requests'
@@ -3873,7 +4541,7 @@
             row.innerHTML = `
               <div class="friend-info">
                 <div class="player-avatar" style="background:${UtilsModule.avatarColor(sender.email)}">${UtilsModule.renderAvatarInner(sender)}</div>
-                <div><div class="friend-name">${sender.name}</div><div class="friend-meta">آيدي: ${sender.friendCode || '—'} • طلب صداقة جديد</div></div>
+                <div><div class="friend-name">${UtilsModule.escapeHtml(sender.name)} ${LevelModule.renderBadgeForUser(sender, 'compact')}</div><div class="friend-meta">آيدي: ${sender.friendCode || '—'} • طلب صداقة جديد</div></div>
               </div>
               <div class="friend-actions">
                 <button type="button" class="btn-success" data-acc="${r.id}">قبول</button>
@@ -3896,8 +4564,8 @@
             const row = document.createElement('div'); row.className = 'friend-row';
             row.innerHTML = `
               <div class="friend-info">
-                <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
-                <div><div class="friend-name">${f.name}${badge}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+                <div class="player-avatar ${GamePassModule.getFrameClass(f) ? ('has-frame ' + GamePassModule.getFrameClass(f)) : ''}" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
+                <div><div class="friend-name"><span class="${GamePassModule.getNameColorClass(f)}">${UtilsModule.escapeHtml(f.name)}</span> ${LevelModule.renderBadgeForUser(f, 'compact')}${badge}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
               </div>
               <div class="friend-actions">
                 <button type="button" class="mini-chip-btn primary" data-dm="${f.email}">دردشة</button>
@@ -3921,7 +4589,7 @@
             row.innerHTML = `
               <div class="friend-info">
                 <div class="player-avatar" style="background:${UtilsModule.avatarColor(target.email)}">${UtilsModule.renderAvatarInner(target)}</div>
-                <div><div class="friend-name">${target.name}</div><div class="friend-meta">بانتظار القبول...</div></div>
+                <div><div class="friend-name">${UtilsModule.escapeHtml(target.name)} ${LevelModule.renderBadgeForUser(target, 'compact')}</div><div class="friend-meta">بانتظار القبول...</div></div>
               </div>
               <button type="button" class="mini-chip-btn danger" data-can="${r.id}">إلغاء</button>`;
             row.querySelector('[data-can]').addEventListener('click', () => respond(r.id, false));
@@ -4020,9 +4688,9 @@
           row.className = 'friend-row clickable';
           row.innerHTML = `
             <div class="friend-info">
-              <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
+              <div class="player-avatar ${GamePassModule.getFrameClass(f) ? ('has-frame ' + GamePassModule.getFrameClass(f)) : ''}" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
               <div style="min-width:0;">
-                <div class="friend-name" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">${f.name}${roomBadgeHtml}</div>
+                <div class="friend-name" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;"><span class="${GamePassModule.getNameColorClass(f)}">${UtilsModule.escapeHtml(f.name)}</span> ${LevelModule.renderBadgeForUser(f, 'compact')}${roomBadgeHtml}</div>
                 <div class="friend-meta">${last ? last.text : (fRoom ? ('غرفة: ' + fRoom.name) : 'اضغط لبدء محادثة خاصة')}</div>
               </div>
             </div>
@@ -4040,7 +4708,7 @@
         activePeerEmail = friendEmail;
         document.getElementById('dmListView').classList.add('hidden-view');
         document.getElementById('dmThreadView').classList.remove('hidden-view');
-        document.getElementById('activeChatTitle').textContent = friend.name;
+        document.getElementById('activeChatTitle').innerHTML = `<span class="${GamePassModule.getNameColorClass(friend)}">${UtilsModule.escapeHtml(friend.name)}</span> ${LevelModule.renderBadgeForUser(friend, 'compact')}`;
         document.getElementById('activeChatSub').textContent = 'آيدي: ' + friend.friendCode;
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchDmThread(pairKey(me.email, friendEmail));
         updateActiveRoomHeader();
@@ -4458,7 +5126,7 @@
             row.innerHTML = `
               <div class="friend-info">
                 <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
-                <div><div class="friend-name">${f.name}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+                <div><div class="friend-name">${UtilsModule.escapeHtml(f.name)} ${LevelModule.renderBadgeForUser(f, 'compact')}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
               </div>
               <button type="button" class="mini-chip-btn ${alreadyIn ? '' : 'primary'}" ${alreadyIn ? 'disabled' : ''}>${alreadyIn ? 'داخل الغرفة' : 'دعوة'}</button>`;
             if (!alreadyIn) {
@@ -4604,7 +5272,9 @@
         room.players.slice().sort((a, b) => b.score - a.score).forEach((p, idx) => {
           const hostTag = p.id === room.hostEmail ? ' <span style="font-size:10px;color:#3f63f6;">(المضيف)</span>' : '';
           const row = document.createElement('div'); row.className = 'player-row';
-          row.innerHTML = `<div style="display:flex;align-items:center;gap:9px;"><div class="player-avatar" style="width:32px;height:32px;font-size:13px;background:${p.color}">${p.name.charAt(0)}</div><span style="font-size:13px;font-weight:600;">${idx === 0 && p.score > 0 ? '' : ''}${p.name}${hostTag}</span></div><span class="player-score">${p.score} ن</span>`;
+          const _uMatch = AuthModule.getUsers().find(u => u.email === p.id);
+          const _lvlHtml = LevelModule.renderBadge(_uMatch ? _uMatch.score : p.score, p.id, 'compact');
+          row.innerHTML = `<div style="display:flex;align-items:center;gap:9px;min-width:0;"><div class="player-avatar" style="width:32px;height:32px;font-size:13px;background:${p.color}">${p.name.charAt(0)}</div><span style="font-size:13px;font-weight:600;display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;">${UtilsModule.escapeHtml(p.name)}${_lvlHtml}${hostTag}</span></div><span class="player-score">${p.score} ن</span>`;
           list.appendChild(row);
         });
         document.getElementById('playersCountBadge').textContent = String(room.players.length);
@@ -6082,17 +6752,22 @@
 
       function renderProfile(user) {
         if (!user) return;
+        const _freshProfile = AuthModule.getUsers().find(u => u.email === user.email) || user;
         document.getElementById('topbarUserName').textContent = user.name.split(' ')[0];
         const avEl = document.getElementById('profileAvatarChar');
         if (user.avatarUrl) avEl.innerHTML = `<img src="${user.avatarUrl}" alt="" />`;
         else avEl.textContent = user.name.charAt(0);
-        document.getElementById('profileNameVal').textContent = user.name;
+        document.getElementById('profileNameVal').innerHTML = `<span class="gp-name-span">${UtilsModule.escapeHtml(user.name)}</span> ${LevelModule.renderBadgeForUser(_freshProfile, 'lg')}`;
+        if (typeof GamePassModule !== 'undefined') GamePassModule.applyToProfileDOM(_freshProfile);
         document.getElementById('editProfileNameInput').value = user.name;
         document.getElementById('profileEmailVal').textContent = user.email;
         document.getElementById('profileFriendCode').textContent = user.friendCode || '—';
         document.getElementById('statScore').textContent = String(Number(user.score) || 0);
         const localFace = AuthModule.isLocalFaceEnrolled(user.email);
         document.getElementById('statFaceState').textContent = localFace ? 'مفعّل' : 'غير مفعّل';
+        if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderProfileExtras) {
+          StatsProgressModule.renderProfileExtras();
+        }
         document.getElementById('profileFaceIdBtn').textContent = localFace ? 'تعطيل Face ID على هذا الجهاز' : 'تفعيل Face ID على هذا الجهاز';
       }
 
@@ -6490,10 +7165,13 @@
       function renderProfileExtras() {
         const me = AuthModule.getCurrentUser(); if (!me) return;
         const fresh = AuthModule.getUsers().find(u => u.email === me.email) || me;
-        const sc = Number(fresh.score) || 0, lvl = Math.floor(sc / 200) + 1, rem = sc % 200;
-        const l1 = document.getElementById('profileLevelLabel'); if (l1) l1.textContent = 'المستوى ' + lvl;
-        const l2 = document.getElementById('profileXpLabel'); if (l2) l2.textContent = rem + ' / 200 نقطة';
-        const br = document.getElementById('profileXpBar'); if (br) br.style.width = Math.min(100, (rem / 200) * 100) + '%';
+        const _lv = LevelModule.getInfo(fresh.score, fresh.email);
+        const l1 = document.getElementById('profileLevelLabel');
+        if (l1) l1.innerHTML = 'المستوى ' + _lv.level + ' ' + LevelModule.renderBadgeForUser(fresh, 'compact');
+        const l2 = document.getElementById('profileXpLabel');
+        if (l2) l2.textContent = _lv.isMax ? (_lv.isOwner ? 'الحد الأقصى الملكي (99)' : 'الحد الأقصى (99)') : (_lv.currentXp + ' / ' + _lv.nextXp + ' نقطة');
+        const br = document.getElementById('profileXpBar');
+        if (br) { br.style.width = _lv.progressPct.toFixed(1) + '%'; br.classList.toggle('is-max', _lv.tier === 99); }
         const bw = document.getElementById('profileBadgesWrap');
         if (bw) {
           const u = readBadges();
@@ -6514,10 +7192,10 @@
         entries.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
         box.innerHTML = entries.length <= 1 ? '<div class="history-row" style="justify-content:center;color:var(--text-muted);margin-bottom:8px;">أضف أصدقاءك عشان تتنافسون على الصدارة هنا!</div>' : '';
         entries.forEach((p, idx) => {
-          const isMe = p.email === me.email, sc = Number(p.score) || 0, lvl = Math.floor(sc / 200) + 1;
+          const isMe = p.email === me.email, sc = Number(p.score) || 0, _lv = LevelModule.getInfo(sc, p.email);
           const rCls = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '';
           const row = document.createElement('div'); row.className = 'lb-row' + (isMe ? ' is-me' : '');
-          row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;"><span class="lb-rank ${rCls}">${idx + 1}</span><div><div style="font-size:13.5px;font-weight:700;">${UtilsModule.escapeHtml(p.name)}${isMe ? ' (أنت)' : ''}</div><div style="font-size:11px;color:var(--text-muted);">المستوى ${lvl}</div></div></div><span class="player-score">${sc} نقطة</span>`;
+          row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;"><span class="lb-rank ${rCls}">${idx + 1}</span><div style="min-width:0;"><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:5px;"><span class="${GamePassModule.getNameColorClass(p)}">${UtilsModule.escapeHtml(p.name)}</span> ${LevelModule.renderBadgeForUser(p, 'compact')}${isMe ? ' <span style="font-size:11px;color:var(--text-muted);">(أنت)</span>' : ''}</div><div style="font-size:11px;color:var(--text-muted);">المستوى ${_lv.level}${_lv.isMax ? ' • أقصى مستوى' : ''}</div></div></div><span class="player-score">${sc} نقطة</span>`;
           box.appendChild(row);
         });
       }
@@ -7943,7 +8621,7 @@
             '<div style="display:flex;align-items:center;gap:9px;min-width:0;">' +
               rankHtml +
               '<div class="admin-user-main">' +
-                '<div class="admin-user-name">' + UtilsModule.escapeHtml(u.name || 'لاعب') + (isMe ? ' (المالك)' : '') + (banned ? ' • محظور' : '') + '</div>' +
+                '<div class="admin-user-name">' + UtilsModule.escapeHtml(u.name || 'لاعب') + ' ' + LevelModule.renderBadgeForUser(u, 'compact') + (isMe ? ' (المالك)' : '') + (banned ? ' • محظور' : '') + '</div>' +
                 '<div class="admin-user-meta">' +
                   '<span>آيدي: <strong>' + UtilsModule.escapeHtml(String(u.friendCode || '—')) + '</strong></span>' +
                   '<span>النقاط: <strong>' + (Number(u.score) || 0) + '</strong></span>' +
