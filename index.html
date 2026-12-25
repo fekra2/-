@@ -1332,6 +1332,48 @@
     body.dark-theme .support-ticket { background: #0d1433; border-color: #26336d; }
     body.dark-theme .support-ticket-text { color: #f1f5f9; }
     body.dark-theme .support-ticket-meta { color: #94a3b8; }
+    /* ---- لوحة المالك (Owner Panel) ---- */
+    .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 14px; background: #eef2ff; margin-bottom: 12px; }
+    .admin-tab {
+      border: none; border-radius: 11px; padding: 8px 10px; font-family: inherit;
+      font-size: 13px; font-weight: 700; color: #475569; background: transparent; cursor: pointer;
+    }
+    .admin-tab.active { background: #ffffff; color: #1e3a8a; box-shadow: 0 3px 10px rgba(30, 58, 138, 0.12); }
+    .admin-search {
+      width: 100%; border-radius: 12px; border: 1.5px solid #dce2f4; background: #f8faff;
+      color: #0f172a; padding: 9px 12px; font-family: inherit; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .admin-search:focus { border-color: #3f63f6; }
+    .admin-user-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 14px; background: #f8faff; border: 1px solid #e2e8f6; margin-bottom: 8px;
+    }
+    .admin-user-row.banned { border-color: #fca5a5; background: #fef2f2; }
+    .admin-user-main { min-width: 0; }
+    .admin-user-name { font-size: 13.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-user-meta { font-size: 11.5px; color: #64748b; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+    .admin-user-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .admin-rank-badge {
+      width: 26px; height: 26px; border-radius: 999px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+      background: #e2e8f0; color: #334155;
+    }
+    .admin-rank-badge.r1 { background: linear-gradient(135deg,#fbbf24,#f59e0b); color: #fff; }
+    .admin-rank-badge.r2 { background: linear-gradient(135deg,#cbd5e1,#94a3b8); color: #fff; }
+    .admin-rank-badge.r3 { background: linear-gradient(135deg,#fb923c,#c2410c); color: #fff; }
+    .owner-notice-badge {
+      width: 54px; height: 54px; border-radius: 18px; margin: 0 auto 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #fff;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(245, 158, 11, 0.35);
+    }
+    body.dark-theme .admin-tabs { background: #0c122e; }
+    body.dark-theme .admin-tab { color: #9aa5cf; }
+    body.dark-theme .admin-tab.active { background: #22306b; color: #fff; }
+    body.dark-theme .admin-search { background: #0b112c; border-color: #2b3872; color: #f8fafc; }
+    body.dark-theme .admin-user-row { background: #0e1536; border-color: #26336d; }
+    body.dark-theme .admin-user-row.banned { background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.45); }
+    body.dark-theme .admin-user-name { color: #f8fafc; }
+    body.dark-theme .admin-user-meta { color: #94a3b8; }
     /* -------------------- نهاية القسم 6: rooms-games.css ----------------------- */
   </style>
 </head>
@@ -2046,6 +2088,10 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
             <span>الدعم الفني — راسلنا</span>
           </button>
+          <button type="button" class="btn-secondary hidden-view" id="openAdminPanelBtn" style="width:100%;margin-bottom:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-color:#f59e0b;color:#b45309;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>لوحة المالك (الحسابات والنقاط)</span>
+          </button>
           <button type="button" class="btn-danger-soft" id="profileLogoutBtn" style="width:100%;height:46px;">تسجيل الخروج</button>
         </div>
       </section>
@@ -2235,6 +2281,48 @@
   </div>
   <!-- -------------------- نهاية القسم ج: النوافذ المنبثقة ------------------- -->
 
+
+  <!-- لوحة المالك لإدارة الحسابات والنقاط (مخفية إلا عن heemor14@gmail.com) -->
+  <div class="mini-modal-backdrop" id="ownerAdminModal">
+    <div class="mini-modal-sheet" style="max-width:480px;max-height:84dvh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <h3 class="sheet-title" style="margin:0;">لوحة المالك</h3>
+        <span class="pill-tag" id="adminUsersCountPill">0 حساب</span>
+      </div>
+      <p class="sheet-sub" style="margin-bottom:10px;">يظهر الاسم والآيدي والنقاط فقط حفاظاً على الخصوصية.</p>
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" id="adminTabUsersBtn">الحسابات المسجّلة</button>
+        <button type="button" class="admin-tab" id="adminTabTopBtn">أعلى النقاط</button>
+      </div>
+      <input type="text" class="admin-search" id="adminSearchInput" placeholder="ابحث بالاسم أو الآيدي..." />
+      <div id="adminListContainer"></div>
+      <button type="button" class="btn-secondary" id="closeAdminModalBtn" style="width:100%;margin-top:10px;">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة إرسال رسالة مجهولة الهوية من المالك -->
+  <div class="mini-modal-backdrop" id="ownerSendMsgModal">
+    <div class="mini-modal-sheet" style="max-width:420px;">
+      <h3 class="sheet-title">إرسال رسالة من المالك</h3>
+      <p class="sheet-sub" id="ownerMsgTargetSub">ستصل الرسالة باسم «المالك» فقط بدون اسمك أو صورتك أو الآيدي.</p>
+      <textarea class="support-textarea" id="ownerMsgInput" placeholder="اكتب رسالتك للاعب..."></textarea>
+      <button type="button" class="btn-primary" id="ownerMsgSendBtn">إرسال الآن</button>
+      <button type="button" class="btn-secondary" id="closeOwnerSendMsgBtn" style="width:100%;margin-top:8px;">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- نافذة استقبال رسالة من المالك (تظهر للمستخدم بدون اسم أو صورة أو آيدي المالك) -->
+  <div class="mini-modal-backdrop" id="ownerInboxAlertModal">
+    <div class="mini-modal-sheet" style="max-width:390px;text-align:center;">
+      <div class="owner-notice-badge">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+      </div>
+      <h3 class="sheet-title" style="margin-bottom:4px;">رسالة من المالك</h3>
+      <p class="sheet-sub" id="ownerInboxAlertTime" style="margin-bottom:10px;"></p>
+      <div class="support-ticket-text" id="ownerInboxAlertText" style="text-align:right;background:rgba(63,99,246,0.06);padding:12px 14px;border-radius:14px;margin-bottom:14px;"></div>
+      <button type="button" class="btn-primary" id="ownerInboxAlertOkBtn">حسناً</button>
+    </div>
+  </div>
 
   <!-- نافذة إرسال رسالة للدعم الفني -->
   <div class="mini-modal-backdrop" id="supportModal">
@@ -6714,6 +6802,224 @@
       }
       init();
       return { renderInbox, isAdmin };
+    })();
+    /* ---- لوحة المالك (مخفية تماماً إلا عن heemor14@gmail.com) ---- */
+    const OwnerAdminModule = (function () {
+      const OWNER_EMAIL = 'heemor14@gmail.com';
+      const BANS_KEY = 'fikra_banned_users_v1';
+      let mode = 'users'; // 'users' | 'top'
+      let bannedMap = {};
+      let msgTarget = null;
+      let watchingBans = false;
+      let watchingMsgs = '';
+      let activeOwnerMsgId = '';
+
+      function safeKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
+      function isOwner() {
+        const u = AuthModule.getCurrentUser();
+        return !!(u && u.email && String(u.email).toLowerCase() === OWNER_EMAIL);
+      }
+      function readBansLocal() {
+        const obj = UtilsModule.readStorage(BANS_KEY, {});
+        return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+      }
+      function saveBansLocal(obj) {
+        bannedMap = obj || {};
+        UtilsModule.writeStorage(BANS_KEY, bannedMap);
+      }
+      function isEmailBanned(email) {
+        const k = safeKey(email);
+        const map = Object.keys(bannedMap).length ? bannedMap : readBansLocal();
+        return !!(k && map[k]);
+      }
+      function syncOwnerButtonVisibility() {
+        const btn = document.getElementById('openAdminPanelBtn');
+        if (!btn) return;
+        btn.classList.toggle('hidden-view', !isOwner());
+      }
+      function enforceBanOnCurrentUser() {
+        const u = AuthModule.getCurrentUser();
+        if (!u || isOwner()) return;
+        if (isEmailBanned(u.email)) {
+          AuthModule.logout();
+          UtilsModule.showToast('تم حظر هذا الحساب من قِبل إدارة فكرة', 4500);
+        }
+      }
+      function getAllUsersSorted() {
+        const q = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+        let list = AuthModule.getUsers().slice();
+        if (q) {
+          list = list.filter(u =>
+            String(u.name || '').toLowerCase().includes(q) ||
+            String(u.friendCode || '').toLowerCase().includes(q)
+          );
+        }
+        if (mode === 'top') {
+          list.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+        } else {
+          list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        }
+        return list;
+      }
+      function renderList() {
+        const box = document.getElementById('adminListContainer');
+        const pill = document.getElementById('adminUsersCountPill');
+        if (!box) return;
+        if (!isOwner()) { box.innerHTML = ''; return; }
+        const all = AuthModule.getUsers();
+        if (pill) pill.textContent = all.length + ' حساب';
+        const list = getAllUsersSorted();
+        box.innerHTML = '';
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-state">لا توجد حسابات مطابقة.</div>';
+          return;
+        }
+        list.forEach((u, idx) => {
+          const isMe = String(u.email || '').toLowerCase() === OWNER_EMAIL;
+          const banned = !isMe && isEmailBanned(u.email);
+          const row = document.createElement('div');
+          row.className = 'admin-user-row' + (banned ? ' banned' : '');
+          const rankHtml = mode === 'top'
+            ? '<span class="admin-rank-badge ' + (idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '') + '">' + (idx + 1) + '</span>'
+            : '';
+          // Strictly Name + Player ID + Score ONLY (no email shown for privacy!)
+          row.innerHTML =
+            '<div style="display:flex;align-items:center;gap:9px;min-width:0;">' +
+              rankHtml +
+              '<div class="admin-user-main">' +
+                '<div class="admin-user-name">' + UtilsModule.escapeHtml(u.name || 'لاعب') + (isMe ? ' (المالك)' : '') + (banned ? ' • محظور' : '') + '</div>' +
+                '<div class="admin-user-meta">' +
+                  '<span>آيدي: <strong>' + UtilsModule.escapeHtml(String(u.friendCode || '—')) + '</strong></span>' +
+                  '<span>النقاط: <strong>' + (Number(u.score) || 0) + '</strong></span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="admin-user-actions">' +
+              (isMe ? '' : '<button type="button" class="mini-chip-btn primary" data-act="msg">مراسلة</button>') +
+              (isMe ? '' : '<button type="button" class="mini-chip-btn" data-act="ban" style="color:' + (banned ? '#16a34a' : '#ef4444') + ';">' + (banned ? 'فك الحظر' : 'حظر') + '</button>') +
+            '</div>';
+          if (!isMe) {
+            row.querySelector('[data-act="msg"]').addEventListener('click', () => {
+              msgTarget = u;
+              const sub = document.getElementById('ownerMsgTargetSub');
+              if (sub) sub.textContent = 'إلى: ' + (u.name || 'لاعب') + ' (آيدي: ' + (u.friendCode || '—') + ') — ستصل باسم «المالك» فقط بدون اسمك أو صورتك أو الآيدي.';
+              const inp = document.getElementById('ownerMsgInput');
+              if (inp) inp.value = '';
+              document.getElementById('ownerSendMsgModal').classList.add('open');
+            });
+            row.querySelector('[data-act="ban"]').addEventListener('click', () => {
+              const k = safeKey(u.email);
+              const nextBanned = !isEmailBanned(u.email);
+              const map = Object.assign({}, readBansLocal(), bannedMap);
+              if (nextBanned) map[k] = { bannedAt: Date.now() };
+              else delete map[k];
+              saveBansLocal(map);
+              const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('bannedUsers/' + k);
+              if (ref) { try { if (nextBanned) ref.set({ bannedAt: Date.now() }); else ref.remove(); } catch (e) {} }
+              UtilsModule.showToast(nextBanned ? ('تم حظر ' + (u.name || 'الحساب')) : ('تم فك الحظر عن ' + (u.name || 'الحساب')));
+              renderList();
+            });
+          }
+          box.appendChild(row);
+        });
+      }
+      function sendAnonymousOwnerMessage() {
+        if (!isOwner() || !msgTarget) return;
+        const inp = document.getElementById('ownerMsgInput');
+        const text = (inp && inp.value || '').trim();
+        if (text.length < 2) { UtilsModule.showToast('اكتب رسالتك أولاً'); return; }
+        const k = safeKey(msgTarget.email);
+        const msgObj = {
+          id: 'om_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          text,
+          createdAt: Date.now(),
+          read: false
+        };
+        const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('ownerMessages/' + k + '/' + msgObj.id);
+        if (ref) { try { ref.set(msgObj); } catch (e) {} }
+        document.getElementById('ownerSendMsgModal').classList.remove('open');
+        UtilsModule.showToast('تم إرسال الرسالة باسم «المالك» ✓');
+      }
+      function watchBans() {
+        if (watchingBans) return;
+        const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('bannedUsers');
+        if (!ref) return;
+        watchingBans = true;
+        try {
+          ref.on('value', snap => {
+            saveBansLocal(snap.val() || {});
+            enforceBanOnCurrentUser();
+            if (isOwner()) renderList();
+          });
+        } catch (e) { watchingBans = false; }
+      }
+      function watchMyOwnerMessages() {
+        const u = AuthModule.getCurrentUser();
+        if (!u || !u.email) return;
+        const k = safeKey(u.email);
+        if (watchingMsgs === k) return;
+        const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('ownerMessages/' + k);
+        if (!ref) return;
+        watchingMsgs = k;
+        try {
+          ref.on('value', snap => {
+            const val = snap.val();
+            if (!val) return;
+            const unread = Object.values(val).filter(m => m && !m.read).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            if (!unread.length) return;
+            const msg = unread[0];
+            if (activeOwnerMsgId === msg.id) return;
+            activeOwnerMsgId = msg.id;
+            const tEl = document.getElementById('ownerInboxAlertTime');
+            const xEl = document.getElementById('ownerInboxAlertText');
+            if (tEl) {
+              try { tEl.textContent = new Date(msg.createdAt || Date.now()).toLocaleString('ar-SA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+              catch (e) { tEl.textContent = ''; }
+            }
+            if (xEl) xEl.textContent = msg.text || '';
+            document.getElementById('ownerInboxAlertModal').classList.add('open');
+          });
+        } catch (e) { watchingMsgs = ''; }
+      }
+      function init() {
+        bannedMap = readBansLocal();
+        const modal = document.getElementById('ownerAdminModal');
+        const openBtn = document.getElementById('openAdminPanelBtn');
+        const closeBtn = document.getElementById('closeAdminModalBtn');
+        const tabUsers = document.getElementById('adminTabUsersBtn');
+        const tabTop = document.getElementById('adminTabTopBtn');
+        const search = document.getElementById('adminSearchInput');
+        if (openBtn && modal) openBtn.addEventListener('click', () => { if (!isOwner()) return; renderList(); modal.classList.add('open'); });
+        if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+        if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+        if (tabUsers) tabUsers.addEventListener('click', () => { mode = 'users'; tabUsers.classList.add('active'); tabTop.classList.remove('active'); renderList(); });
+        if (tabTop) tabTop.addEventListener('click', () => { mode = 'top'; tabTop.classList.add('active'); tabUsers.classList.remove('active'); renderList(); });
+        if (search) search.addEventListener('input', renderList);
+        const sendModal = document.getElementById('ownerSendMsgModal');
+        document.getElementById('ownerMsgSendBtn')?.addEventListener('click', sendAnonymousOwnerMessage);
+        document.getElementById('closeOwnerSendMsgBtn')?.addEventListener('click', () => sendModal?.classList.remove('open'));
+        if (sendModal) sendModal.addEventListener('click', e => { if (e.target === sendModal) sendModal.classList.remove('open'); });
+        document.getElementById('ownerInboxAlertOkBtn')?.addEventListener('click', () => {
+          const u = AuthModule.getCurrentUser();
+          if (u && activeOwnerMsgId) {
+            const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('ownerMessages/' + safeKey(u.email) + '/' + activeOwnerMsgId);
+            if (ref) { try { ref.update({ read: true }); } catch (e) {} }
+          }
+          document.getElementById('ownerInboxAlertModal').classList.remove('open');
+          activeOwnerMsgId = '';
+        });
+        syncOwnerButtonVisibility();
+        watchBans();
+        watchMyOwnerMessages();
+        setInterval(() => {
+          syncOwnerButtonVisibility();
+          enforceBanOnCurrentUser();
+          if (!watchingBans) watchBans();
+          watchMyOwnerMessages();
+        }, 2500);
+      }
+      init();
+      return { isOwner, renderList, isEmailBanned };
     })();
     /* -------------------- نهاية القسم 10: app.js ------------------------------ */
   </script>
