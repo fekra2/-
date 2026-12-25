@@ -1297,6 +1297,41 @@
     body.dark-theme .divider::before,
     body.dark-theme .divider::after { background: #252f61 !important; }
     body.dark-theme .toggle-pw { color: #9aa5cf !important; }
+    /* ---- الدعم الفني (Support Inbox & Modal) ---- */
+    .support-cat-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .support-cat-chip {
+      padding: 6px 12px; border-radius: 999px; border: 1.5px solid #dce2f4;
+      background: #f5f7fd; color: #334155; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .support-cat-chip.active { background: #3f63f6; border-color: #3f63f6; color: #fff; }
+    .support-textarea {
+      width: 100%; min-height: 112px; border-radius: 14px; border: 1.5px solid #dce2f4;
+      background: #f8faff; color: #0f172a; padding: 12px; font-family: inherit; font-size: 15px;
+      resize: vertical; outline: none; margin-bottom: 12px;
+    }
+    .support-textarea:focus { border-color: #3f63f6; }
+    .support-inbox-card { margin-bottom: 12px; border: 1.5px solid #c7d7fe !important; background: linear-gradient(180deg, #f4f7ff 0%, #eef2ff 100%) !important; }
+    .support-inbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .support-badge-unread {
+      min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+      background: #ef4444; color: #fff; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .support-ticket {
+      margin-top: 10px; padding: 12px; border-radius: 14px; background: #ffffff;
+      border: 1px solid #e2e8f6; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .support-ticket.unread { border-right: 4px solid #3f63f6; }
+    .support-ticket-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .support-ticket-text { font-size: 13.5px; color: #0f172a; line-height: 1.6; white-space: pre-wrap; margin-bottom: 8px; }
+    .support-ticket-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    body.dark-theme .support-cat-chip { background: #182048; border-color: #2b3872; color: #cbd5f5; }
+    body.dark-theme .support-cat-chip.active { background: #3f63f6; border-color: #3f63f6; color: #fff; }
+    body.dark-theme .support-textarea { background: #0b112c; border-color: #2b3872; color: #f8fafc; }
+    body.dark-theme .support-inbox-card { background: linear-gradient(180deg, #16204a 0%, #101736 100%) !important; border-color: rgba(99, 130, 255, 0.35) !important; }
+    body.dark-theme .support-ticket { background: #0d1433; border-color: #26336d; }
+    body.dark-theme .support-ticket-text { color: #f1f5f9; }
+    body.dark-theme .support-ticket-meta { color: #94a3b8; }
     /* -------------------- نهاية القسم 6: rooms-games.css ----------------------- */
   </style>
 </head>
@@ -1893,6 +1928,20 @@
 
       <!-- تبويب 4: الدردشة الخاصة (كل صديق له محادثة مستقلة لحاله!) -->
       <section id="tabChatView" class="hidden-view">
+        <!-- صندوق رسائل الدعم الفني (يظهر فقط لحساب الإدارة heemor14@gmail.com) -->
+        <div id="supportInboxWrap" class="card support-inbox-card hidden-view">
+          <div class="support-inbox-head" id="supportInboxToggle">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="ui-ico lg"><svg viewBox="0 0 24 24" fill="none" stroke="#3f63f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+              <div>
+                <div style="font-size:15px;font-weight:800;">رسائل الدعم الفني</div>
+                <div style="font-size:11.5px;color:var(--text-muted);" id="supportInboxSub">اضغط لعرض رسائل المستخدمين</div>
+              </div>
+            </div>
+            <span class="support-badge-unread hidden-view" id="supportUnreadBadge">0</span>
+          </div>
+          <div id="supportTicketsList" class="hidden-view"></div>
+        </div>
         <!-- قائمة المحادثات الخاصة -->
         <div id="dmListView" class="card">
           <div class="section-heading">
@@ -1992,6 +2041,10 @@
           <button type="button" class="btn-secondary" id="openGuideModalBtn" style="width:100%;margin-bottom:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>دليل الاستخدام والشروحات</span>
+          </button>
+          <button type="button" class="btn-secondary" id="openSupportModalBtn" style="width:100%;margin-bottom:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <span>الدعم الفني — راسلنا</span>
           </button>
           <button type="button" class="btn-danger-soft" id="profileLogoutBtn" style="width:100%;height:46px;">تسجيل الخروج</button>
         </div>
@@ -2182,6 +2235,23 @@
   </div>
   <!-- -------------------- نهاية القسم ج: النوافذ المنبثقة ------------------- -->
 
+
+  <!-- نافذة إرسال رسالة للدعم الفني -->
+  <div class="mini-modal-backdrop" id="supportModal">
+    <div class="mini-modal-sheet" style="max-width:440px;">
+      <h3 class="sheet-title">الدعم الفني</h3>
+      <p class="sheet-sub">اكتب مشكلتك أو اقتراحك وستصل رسالتك مباشرة للإدارة.</p>
+      <div class="support-cat-row" id="supportCatRow">
+        <button type="button" class="support-cat-chip active" data-cat="مشكلة تقنية">مشكلة تقنية</button>
+        <button type="button" class="support-cat-chip" data-cat="اقتراح">اقتراح</button>
+        <button type="button" class="support-cat-chip" data-cat="استفسار">استفسار</button>
+        <button type="button" class="support-cat-chip" data-cat="أخرى">أخرى</button>
+      </div>
+      <textarea class="support-textarea" id="supportMsgInput" placeholder="اكتب رسالتك هنا بكل وضوح..."></textarea>
+      <button type="button" class="btn-primary" id="sendSupportBtn">إرسال للدعم الفني</button>
+      <button type="button" class="btn-secondary" id="closeSupportModalBtn" style="width:100%;margin-top:8px;">إغلاق</button>
+    </div>
+  </div>
 
   <!-- نافذة دليل الاستخدام والشروحات -->
   <div class="mini-modal-backdrop" id="guideModal">
@@ -6487,6 +6557,163 @@
           if (!wasOpen) item.classList.add('open');
         });
       });
+    })();
+    /* ---- موديول الدعم الفني (مربوط بـ Firebase ومخفي إلا عن حساب الإدارة) ---- */
+    const SupportModule = (function () {
+      const SUPPORT_ADMIN_EMAIL = 'heemor14@gmail.com';
+      const LOCAL_KEY = 'fikra_support_tickets_v1';
+      let selectedCat = 'مشكلة تقنية';
+      let ticketsCache = [];
+      let watching = false;
+      let expanded = true;
+
+      function isAdmin() {
+        const u = AuthModule.getCurrentUser();
+        return !!(u && u.email && String(u.email).toLowerCase() === SUPPORT_ADMIN_EMAIL);
+      }
+      function readLocal() {
+        const arr = UtilsModule.readStorage(LOCAL_KEY, []);
+        return Array.isArray(arr) ? arr : [];
+      }
+      function saveLocal(arr) {
+        ticketsCache = Array.isArray(arr) ? arr : [];
+        UtilsModule.writeStorage(LOCAL_KEY, ticketsCache);
+      }
+      function fmtTime(ts) {
+        try {
+          return new Date(ts || Date.now()).toLocaleString('ar-SA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        } catch (e) { return ''; }
+      }
+      function renderInbox() {
+        const wrap = document.getElementById('supportInboxWrap');
+        const list = document.getElementById('supportTicketsList');
+        const badge = document.getElementById('supportUnreadBadge');
+        const sub = document.getElementById('supportInboxSub');
+        if (!wrap || !list) return;
+        if (!isAdmin()) {
+          wrap.classList.add('hidden-view');
+          list.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden-view');
+        const items = (ticketsCache.length ? ticketsCache : readLocal()).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const unread = items.filter(t => !t.read).length;
+        if (badge) {
+          badge.textContent = String(unread);
+          badge.classList.toggle('hidden-view', unread === 0);
+        }
+        if (sub) {
+          sub.textContent = items.length ? (items.length + ' رسالة • ' + unread + ' غير مقروءة') : 'لا توجد رسائل دعم فني حالياً';
+        }
+        list.classList.toggle('hidden-view', !expanded);
+        if (!items.length) {
+          list.innerHTML = '<div class="empty-state" style="margin-top:8px;">لا توجد رسائل دعم فني حتى الآن.</div>';
+          return;
+        }
+        list.innerHTML = '';
+        items.forEach(t => {
+          const card = document.createElement('div');
+          card.className = 'support-ticket' + (t.read ? '' : ' unread');
+          card.innerHTML =
+            '<div class="support-ticket-meta">' +
+              '<div><strong style="color:inherit;">' + UtilsModule.escapeHtml(t.fromName || 'لاعب') + '</strong> • ' +
+              UtilsModule.escapeHtml(t.fromEmail || '') +
+              (t.fromCode ? ' • آيدي: ' + UtilsModule.escapeHtml(String(t.fromCode)) : '') + '</div>' +
+              '<div><span class="pill-tag" style="font-size:10.5px;padding:2px 8px;">' + UtilsModule.escapeHtml(t.category || 'دعم') + '</span> ' +
+              UtilsModule.escapeHtml(fmtTime(t.createdAt)) + '</div>' +
+            '</div>' +
+            '<div class="support-ticket-text">' + UtilsModule.escapeHtml(t.text || '') + '</div>' +
+            '<div class="support-ticket-actions">' +
+              '<button type="button" class="mini-chip-btn ' + (t.read ? '' : 'primary') + '" data-act="read">' + (t.read ? 'تمت القراءة ✓' : 'تحديد كمقروءة') + '</button>' +
+              '<button type="button" class="mini-chip-btn" data-act="del" style="color:#ef4444;">حذف</button>' +
+            '</div>';
+          card.querySelector('[data-act="read"]').addEventListener('click', () => {
+            if (!isAdmin()) return;
+            const nextRead = !t.read;
+            t.read = nextRead;
+            saveLocal(items);
+            const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('supportTickets/' + t.id);
+            if (ref) { try { ref.update({ read: nextRead }); } catch (e) {} }
+            renderInbox();
+          });
+          card.querySelector('[data-act="del"]').addEventListener('click', () => {
+            if (!isAdmin()) return;
+            const filtered = items.filter(x => x.id !== t.id);
+            saveLocal(filtered);
+            const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('supportTickets/' + t.id);
+            if (ref) { try { ref.remove(); } catch (e) {} }
+            renderInbox();
+            UtilsModule.showToast('تم حذف رسالة الدعم');
+          });
+          list.appendChild(card);
+        });
+      }
+      function attachFirebaseWatch() {
+        if (watching || !isAdmin()) return;
+        const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('supportTickets');
+        if (!ref) return;
+        watching = true;
+        try {
+          ref.on('value', snap => {
+            const val = snap.val();
+            const arr = val ? Object.values(val).filter(x => x && x.id) : [];
+            saveLocal(arr);
+            renderInbox();
+          });
+        } catch (e) { watching = false; }
+      }
+      function sendTicket() {
+        const u = AuthModule.getCurrentUser();
+        if (!u) { UtilsModule.showToast('سجّل دخولك أولاً'); return; }
+        const inp = document.getElementById('supportMsgInput');
+        const text = (inp && inp.value || '').trim();
+        if (text.length < 3) { UtilsModule.showToast('اكتب رسالتك أولاً (3 أحرف على الأقل)'); return; }
+        const ticket = {
+          id: 'sp_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          fromEmail: u.email,
+          fromName: u.name || 'لاعب',
+          fromCode: u.friendCode || '',
+          category: selectedCat,
+          text,
+          createdAt: Date.now(),
+          read: false
+        };
+        const arr = readLocal(); arr.push(ticket); saveLocal(arr);
+        const ref = window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef('supportTickets/' + ticket.id);
+        if (ref) { try { ref.set(ticket); } catch (e) {} }
+        if (inp) inp.value = '';
+        const modal = document.getElementById('supportModal');
+        if (modal) modal.classList.remove('open');
+        UtilsModule.showToast('تم إرسال رسالتك للدعم الفني بنجاح ✓', 3500);
+        renderInbox();
+      }
+      function init() {
+        const modal = document.getElementById('supportModal');
+        const openBtn = document.getElementById('openSupportModalBtn');
+        const closeBtn = document.getElementById('closeSupportModalBtn');
+        const sendBtn = document.getElementById('sendSupportBtn');
+        const toggle = document.getElementById('supportInboxToggle');
+        if (openBtn && modal) openBtn.addEventListener('click', () => modal.classList.add('open'));
+        if (closeBtn && modal) closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+        if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+        if (sendBtn) sendBtn.addEventListener('click', sendTicket);
+        if (toggle) toggle.addEventListener('click', () => { expanded = !expanded; renderInbox(); });
+        document.querySelectorAll('#supportCatRow .support-cat-chip').forEach(ch => {
+          ch.addEventListener('click', () => {
+            selectedCat = ch.dataset.cat || 'مشكلة تقنية';
+            document.querySelectorAll('#supportCatRow .support-cat-chip').forEach(x => x.classList.toggle('active', x === ch));
+          });
+        });
+        ticketsCache = readLocal();
+        renderInbox();
+        attachFirebaseWatch();
+        setInterval(() => {
+          renderInbox();
+          if (isAdmin() && !watching) attachFirebaseWatch();
+        }, 2500);
+      }
+      init();
+      return { renderInbox, isAdmin };
     })();
     /* -------------------- نهاية القسم 10: app.js ------------------------------ */
   </script>
