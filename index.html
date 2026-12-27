@@ -494,6 +494,18 @@
       animation: cdPop 0.55s ease;
     }
     @keyframes cdPop { 0% { transform: scale(0.5); opacity: 0.2; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes cdWinPop { 0% { transform: translateY(8px) scale(0.9); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .countdown-winner-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      margin: 10px auto 4px; padding: 7px 16px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a; font-size: 14px; font-weight: 800; letter-spacing: 0.01em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      animation: cdWinPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      max-width: 90vw;
+    }
+    .countdown-winner-pill svg { width: 17px; height: 17px; flex-shrink: 0; color: #facc15; }
     .memory-card-btn.matched {
       background: #ecfdf3; border-color: #16a34a; color: #111827; cursor: default;
     }
@@ -3678,6 +3690,10 @@
 
   <div class="countdown-overlay" id="roundCountdownOverlay" aria-live="assertive">
     <div style="font-size:18px;font-weight:800;" id="countdownTitle">انتهت الجولة!</div>
+    <div class="countdown-winner-pill" id="countdownWinnerPill" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4.2L12 5l4.5 6.2L21 7l-1.8 11H4.8L3 7zm2.2 13h13.6v2H5.2v-2z"/></svg>
+      <span id="countdownWinnerName">—</span>
+    </div>
     <div style="font-size:13.5px;opacity:0.9;margin-top:4px;" id="countdownSub">الجولة التالية تبدأ بعد...</div>
     <div class="countdown-num" id="countdownNum">3</div>
   </div>
@@ -6831,8 +6847,8 @@
           if (amDrawer || !currentState || currentState.phase !== 'drawing') return;
           if (currentState.word && UtilsModule.normalizeArabic(t) === UtilsModule.normalizeArabic(currentState.word)) {
             const self = RoomsModule.getSelf();
-            if (self) RoomsModule.addScore(self.id, 80);
-            if (currentState.drawerId) RoomsModule.addScore(currentState.drawerId, 40);
+            if (self) RoomsModule.addScore(self.id, 35);
+            if (currentState.drawerId) RoomsModule.addScore(currentState.drawerId, 25);
             const wName = self ? self.name : 'لاعب';
             UtilsModule.showToast('🎉 إجابة صحيحة! +80 نقطة');
             SoundFXModule.play('win');
@@ -7101,7 +7117,7 @@
             if (locked || (currentState && currentState.finished)) return;
             locked = true; stop();
             box.querySelectorAll('.trivia-opt-btn').forEach((x, j) => { if (j === item.a) x.classList.add('correct'); });
-            if (i === item.a) { scoreCount++; const self = RoomsModule.getSelf(); if (self) RoomsModule.addScore(self.id, 60); }
+            if (i === item.a) { scoreCount++; const self = RoomsModule.getSelf(); if (self) RoomsModule.addScore(self.id, 20); }
             else b.classList.add('wrong');
             setTimeout(() => {
               if (currentState && currentState.finished) return;
@@ -7318,7 +7334,7 @@
           const winTime = Number(((Date.now() - (currentState.startedAt || Date.now())) / 1000).toFixed(1));
 
           if (self) {
-            RoomsModule.addScore(self.id, isWin ? 110 : 10);
+            RoomsModule.addScore(self.id, isWin ? 50 : 10);
             RoomsModule.updateRoomState(rm => {
               if (!rm.wordsState || rm.wordsState.roundId !== currentState.roundId) return;
               const safeKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
@@ -7493,7 +7509,7 @@
             });
             if (isMatch) {
               const self = RoomsModule.getSelf();
-              if (self) RoomsModule.addScore(self.id, 30);
+              if (self) RoomsModule.addScore(self.id, 15);
               UtilsModule.showToast('🎉 تطابق صحيح! +30 نقطة ودور إضافي');
             }
           }, isMatch ? 450 : 950);
@@ -7519,7 +7535,24 @@
     /* -------------------------------------------------------------------------- */
     const RoundCountdown = (function () {
       let timer = null, active = false, lastEndsAt = 0, lastShown = -1;
-      function play({ title, sub, endsAt, onDone }) {
+      function resolveWinnerName(explicitWinner, titleText) {
+        const clean = String(explicitWinner || '').trim();
+        if (clean && clean !== '—' && clean !== 'لاعب') return clean;
+        const t = String(titleText || '');
+        if (t.includes(':')) {
+          const after = t.split(':').slice(1).join(':').trim();
+          if (after && !after.includes('تعادل')) return after;
+        }
+        try {
+          const rm = typeof RoomsModule !== 'undefined' && RoomsModule.getRoom ? RoomsModule.getRoom() : null;
+          if (rm && Array.isArray(rm.players) && rm.players.length) {
+            const sorted = [...rm.players].filter(Boolean).sort((a, b) => (b.score || 0) - (a.score || 0));
+            if (sorted[0] && (sorted[0].score || 0) > 0 && sorted[0].name) return sorted[0].name;
+          }
+        } catch (e) {}
+        return '';
+      }
+      function play({ title, sub, winner, endsAt, onDone }) {
         const target = (typeof endsAt === 'number' && endsAt > 0) ? endsAt : (Date.now() + 3400);
         if (active && Math.abs(target - lastEndsAt) < 250) return;
         clearInterval(timer);
@@ -7530,8 +7563,22 @@
         const tEl = document.getElementById('countdownTitle');
         const sEl = document.getElementById('countdownSub');
         const nEl = document.getElementById('countdownNum');
+        const wPill = document.getElementById('countdownWinnerPill');
+        const wNameEl = document.getElementById('countdownWinnerName');
         if (tEl) tEl.textContent = title || 'انتهت الجولة!';
         if (sEl) sEl.textContent = sub || 'الجولة التالية تبدأ بعد...';
+        const resolvedWinner = resolveWinnerName(winner, title);
+        if (wPill && wNameEl) {
+          if (resolvedWinner) {
+            wNameEl.textContent = 'فائز الجولة: ' + resolvedWinner;
+            wPill.style.display = 'inline-flex';
+            wPill.style.animation = 'none';
+            void wPill.offsetWidth;
+            wPill.style.animation = 'cdWinPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both';
+          } else {
+            wPill.style.display = 'none';
+          }
+        }
         const paint = (val) => {
           if (val === lastShown) return;
           lastShown = val;
@@ -8279,7 +8326,7 @@
           document.getElementById('xoEndBanner').classList.remove('hidden-view');
           if (handledKey !== xs.roundId) {
             handledKey = xs.roundId;
-            if ((xs.round || 1) < (xs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + xs.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: xs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.xoState = createState(r.players, (xs.round || 1) + 1, xs.maxRounds || 3); }); } });
+            if ((xs.round || 1) < (xs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + xs.round, winner: xs.winnerText || '', sub: 'الجولة التالية تبدأ بعد...', endsAt: xs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.xoState = createState(r.players, (xs.round || 1) + 1, xs.maxRounds || 3); }); } });
           }
         }
       }
@@ -8293,7 +8340,7 @@
             const winId = w.mark === 'X' ? xs.xId : xs.oId, winName = w.mark === 'X' ? xs.xName : xs.oName;
             xs.winnerText = 'الفائز: ' + winName;
             const self = RoomsModule.getSelf();
-            if (self && self.id === winId) { RoomsModule.addScore(self.id, 80); StatsProgressModule.recordMatch('إكس أو المطوّر', 'فوز', 80); SoundFXModule.play('win'); }
+            if (self && self.id === winId) { RoomsModule.addScore(self.id, 50); StatsProgressModule.recordMatch('إكس أو المطوّر', 'فوز', 50); SoundFXModule.play('win'); }
           } else if (xs.board.every(c => c)) { xs.finished = true; xs.winnerText = 'تعادل!'; xs.countdownEndsAt = (xs.round || 1) < (xs.maxRounds || 3) ? (Date.now() + 3600) : 0; }
           else { xs.turn = xs.turn === 'X' ? 'O' : 'X'; xs.turnEndsAt = Date.now() + 10000; }
         });
@@ -8367,7 +8414,7 @@
           document.getElementById('spyEndBanner').classList.remove('hidden-view');
           if (handledKey !== ss.roundId) {
             handledKey = ss.roundId; StatsProgressModule.unlockBadge('detective');
-            if ((ss.round || 1) < (ss.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ss.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: ss.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.spyState = createState(r.players, (ss.round || 1) + 1, ss.maxRounds || 3); }); } });
+            if ((ss.round || 1) < (ss.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ss.round, winner: (ss.resultTitle && ss.resultTitle.includes('تعادل')) ? '' : (ss.resultTitle || ''), sub: 'الجولة التالية تبدأ بعد...', endsAt: ss.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.spyState = createState(r.players, (ss.round || 1) + 1, ss.maxRounds || 3); }); } });
           }
         }
       }
@@ -8385,8 +8432,8 @@
             ss.resultSub = 'كان برا السالفة: ' + ss.spyName + ' • الكلمة: ' + ss.word;
             const self = RoomsModule.getSelf();
             if (self) {
-              if (caught && ss.votes[safeVoteKey(self.id)] === ss.spyId) { RoomsModule.addScore(self.id, 100); StatsProgressModule.recordMatch('برا السالفة', 'كشفت الجاسوس', 100); SoundFXModule.play('win'); }
-              else if (!caught && self.id === ss.spyId) { RoomsModule.addScore(self.id, 120); StatsProgressModule.recordMatch('برا السالفة', 'فوز بالجاسوسية', 120); SoundFXModule.play('win'); }
+              if (caught && ss.votes[safeVoteKey(self.id)] === ss.spyId) { RoomsModule.addScore(self.id, 50); StatsProgressModule.recordMatch('برا السالفة', 'كشفت الجاسوس', 50); SoundFXModule.play('win'); }
+              else if (!caught && self.id === ss.spyId) { RoomsModule.addScore(self.id, 50); StatsProgressModule.recordMatch('برا السالفة', 'فوز بالجاسوسية', 50); SoundFXModule.play('win'); }
             }
           }
         });
@@ -8419,11 +8466,11 @@
         if (rs.finished) {
           pad.className = 'reaction-pad idle'; title.textContent = rs.winnerName ? ('فاز ' + rs.winnerName) : 'انتهت الجولة'; sub.textContent = rs.winMs ? (rs.winMs + ' مللي ثانية') : ''; pill.textContent = 'انتهت';
           document.getElementById('reactionEndTitle').textContent = 'الفائز: ' + (rs.winnerName || '—');
-          document.getElementById('reactionEndSub').textContent = 'الزمن: ' + rs.winMs + ' مللي ثانية (+70 نقطة)';
+          document.getElementById('reactionEndSub').textContent = 'الزمن: ' + rs.winMs + ' مللي ثانية (+50 نقطة)';
           document.getElementById('reactionEndBanner').classList.remove('hidden-view');
           if (handledKey !== rs.roundId) {
             handledKey = rs.roundId;
-            if ((rs.round || 1) < (rs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + rs.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: rs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.reactionState = createState((rs.round || 1) + 1, rs.maxRounds || 3); }); } });
+            if ((rs.round || 1) < (rs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + rs.round, winner: rs.winnerName || '', sub: 'الجولة التالية تبدأ بعد...', endsAt: rs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.reactionState = createState((rs.round || 1) + 1, rs.maxRounds || 3); }); } });
           }
           return;
         }
@@ -8440,7 +8487,7 @@
         if (Date.now() < rs.goAt) { SoundFXModule.play('wrong'); UtilsModule.showToast('بدري! انتظر اللون الأخضر'); return; }
         const ms = Math.max(1, Date.now() - rs.goAt), self = RoomsModule.getSelf(); if (!self) return;
         RoomsModule.updateRoomState(rm => { if (!rm.reactionState || rm.reactionState.finished) return; rm.reactionState.finished = true; rm.reactionState.winnerName = self.name; rm.reactionState.winMs = ms; rm.reactionState.countdownEndsAt = (rm.reactionState.round || 1) < (rm.reactionState.maxRounds || 3) ? (Date.now() + 3600) : 0; });
-        RoomsModule.addScore(self.id, 70); StatsProgressModule.unlockBadge('speed'); StatsProgressModule.recordMatch('أسرع ردة فعل', ms + 'ms', 70); SoundFXModule.play('win');
+        RoomsModule.addScore(self.id, 50); StatsProgressModule.unlockBadge('speed'); StatsProgressModule.recordMatch('أسرع ردة فعل', ms + 'ms', 50); SoundFXModule.play('win');
       }
       function init() {
         document.getElementById('reactionPadBtn').addEventListener('click', handleTap);
@@ -8489,7 +8536,7 @@
           document.getElementById('mathEndBanner').classList.remove('hidden-view');
           if (handledKey !== ms.roundId) {
             handledKey = ms.roundId;
-            if ((ms.round || 1) < (ms.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ms.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: ms.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.mathState = createState((ms.round || 1) + 1, ms.maxRounds || 3); }); } });
+            if ((ms.round || 1) < (ms.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ms.round, winner: ms.winnerName || '', sub: 'الجولة التالية تبدأ بعد...', endsAt: ms.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.mathState = createState((ms.round || 1) + 1, ms.maxRounds || 3); }); } });
           }
         } else {
           document.getElementById('mathEndBanner').classList.add('hidden-view');
@@ -8651,12 +8698,13 @@
           endBanner.classList.remove('hidden-view');
           const curR = ls.round || 1, maxR = ls.maxRounds || 3;
           document.getElementById('list10EndTitle').textContent = 'الفائز: ' + (ls.winnerName || 'لاعب');
-          document.getElementById('list10EndSub').textContent = 'أضاف ' + (ls.winnerCount || 0) + ' من ' + TARGET_COUNT + ' إجابات (+100 نقطة)!';
+          document.getElementById('list10EndSub').textContent = 'أضاف ' + (ls.winnerCount || 0) + ' من ' + TARGET_COUNT + ' إجابات (+50 نقطة)!';
           if (handledWinRound !== ls.roundId) {
             handledWinRound = ls.roundId;
             if (curR < maxR) {
               RoundCountdown.play({
                 title: 'انتهت الجولة ' + curR + ' من ' + maxR,
+                winner: ls.winnerName || '',
                 sub: 'الجولة التالية تبدأ بعد...',
                 endsAt: ls.countdownEndsAt || 0,
                 onDone: () => {
@@ -8715,7 +8763,7 @@
         const self = RoomsModule.getSelf();
         const isWin = myItems.length >= TARGET_COUNT;
         if (self) {
-          RoomsModule.addScore(self.id, isWin ? 100 : 5);
+          RoomsModule.addScore(self.id, isWin ? 50 : 10);
           if (isWin) SoundFXModule.play('win');
           RoomsModule.updateRoomState(rm => {
             if (!rm.list10State || rm.list10State.roundId !== currentState.roundId) return;
@@ -8777,8 +8825,9 @@
       let canvas, ctx, raf = null;
       let boardBg = null;
       let state = null, lastBoardKey = '', handledWinRound = '';
-      let simActive = false, simPieces = [], myTurnLocal = false;
+      let simActive = false, simPieces = [], myTurnLocal = false, mySlotLocal = 0;
       let dragging = false, dragCur = null, sliderX = 260;
+      let lastLiveShotId = '', lastLivePushAt = 0, remoteAim = null;
       let lastTurnPotted = { own: 0, queen: false, foul: false };
       let queueWatching = false, inQueue = false;
 
@@ -8987,26 +9036,32 @@
         if (!canvas || !ctx) return;
         if (!boardBg) buildWoodBoardCache();
         ctx.clearRect(0, 0, S, S);
+        ctx.save();
+        if (mySlotLocal === 2) {
+          ctx.translate(S, S);
+          ctx.rotate(Math.PI);
+        }
         ctx.drawImage(boardBg, 0, 0);
 
         const list = simPieces.length ? simPieces : (state && Array.isArray(state.pieces) ? state.pieces : []);
         const striker = list.find(p => p && p.type === 'striker');
 
-        // Aiming ray when dragging striker
-        if (dragging && striker && dragCur && !simActive) {
-          const dx = striker.x - dragCur.x, dy = striker.y - dragCur.y;
+        // Aiming ray when dragging striker (local OR live remote)
+        const aimPt = (dragging && dragCur) ? dragCur : ((!myTurnLocal && remoteAim) ? remoteAim : null);
+        if (aimPt && striker && !simActive) {
+          const dx = striker.x - aimPt.x, dy = striker.y - aimPt.y;
           const dist = Math.hypot(dx, dy);
           if (dist > 6) {
             const pwr = Math.min(dist, 120);
             const nx = dx / dist, ny = dy / dist;
             ctx.save();
             // Power circle around striker
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.strokeStyle = dragging ? 'rgba(255, 255, 255, 0.85)' : 'rgba(254, 240, 138, 0.72)';
             ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(striker.x, striker.y, striker.r + 6 + pwr * 0.14, 0, Math.PI * 2); ctx.stroke();
             // Dotted aim line forward
             ctx.setLineDash([7, 6]);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeStyle = dragging ? 'rgba(255, 255, 255, 0.94)' : 'rgba(254, 240, 138, 0.85)';
             ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(striker.x, striker.y);
@@ -9017,6 +9072,7 @@
         }
 
         list.forEach(drawPiece);
+        ctx.restore();
       }
 
       function stepPhysics() {
@@ -9117,11 +9173,12 @@
           rm.carromState.p2Score = Math.max(rm.carromState.p2Score || 0, p2Score);
           rm.carromState.turn = nextTurn;
           rm.carromState.shotSeq = (rm.carromState.shotSeq || 0) + 1;
+          rm.carromState.livePos = null;
           if (finished) {
             rm.carromState.finished = true;
             rm.carromState.winnerName = winnerName;
             rm.carromState.countdownEndsAt = (rm.carromState.round || 1) < (rm.carromState.maxRounds || 3) ? (Date.now() + 3600) : 0;
-            if (winnerId) RoomsModule.addScore(winnerId, 120);
+            if (winnerId) RoomsModule.addScore(winnerId, 50);
           }
         });
       }
@@ -9131,6 +9188,7 @@
         state = room.carromState;
         const me = AuthModule.getCurrentUser();
         const mySlot = me && me.email === state.p1Id ? 1 : (me && me.email === state.p2Id ? 2 : 0);
+        mySlotLocal = mySlot;
         myTurnLocal = !state.finished && mySlot === state.turn;
 
         document.getElementById('carromRoundBadge').textContent = 'الجولة ' + (state.round || 1) + '/' + (state.maxRounds || 3);
@@ -9155,21 +9213,58 @@
             striker.y = state.turn === 1 ? (PLAY_MAX - 62) : (PLAY_MIN + 62);
             sliderX = striker.x;
             const sl = document.getElementById('carromPosSlider');
-            if (sl) sl.value = String(((striker.x - 114) / (S - 228)) * 64 + 18);
+            if (sl) {
+              let pct = clamp((striker.x - 114) / (S - 228), 0, 1);
+              if (mySlotLocal === 2) pct = 1 - pct;
+              sl.value = String(pct * 64 + 18);
+            }
           }
+          remoteAim = null;
           renderBoard();
+        }
+
+        // Live Firebase shot sync so opponent sees shots IMMEDIATELY
+        if (state.liveShot && state.liveShot.id && state.liveShot.id !== lastLiveShotId && state.liveShot.roundId === state.roundId) {
+          lastLiveShotId = state.liveShot.id;
+          if (!me || state.liveShot.fromId !== me.email) {
+            if (!simPieces.length) {
+              const arr = Array.isArray(state.pieces) ? state.pieces : (state.pieces && typeof state.pieces === 'object' ? Object.values(state.pieces).filter(Boolean) : []);
+              simPieces = arr.map(p => ({ ...p, vx: 0, vy: 0 }));
+            }
+            const striker = simPieces.find(p => p && p.type === 'striker');
+            if (striker && typeof state.liveShot.sx === 'number') {
+              striker.x = state.liveShot.sx;
+              striker.y = state.liveShot.sy;
+            }
+            remoteAim = null;
+            if (!simActive) launchShot(state.liveShot.vx, state.liveShot.vy, true);
+          }
+        }
+
+        // Live Firebase striker slide & aim sync
+        if (!myTurnLocal && !simActive && state.livePos && state.livePos.roundId === state.roundId) {
+          const striker = simPieces.find(p => p && p.type === 'striker');
+          if (striker && typeof state.livePos.x === 'number') {
+            striker.x = state.livePos.x;
+            striker.y = state.livePos.y;
+          }
+          remoteAim = state.livePos.aim || null;
+          renderBoard();
+        } else if (myTurnLocal) {
+          remoteAim = null;
         }
 
         const endBanner = document.getElementById('carromEndBanner');
         if (state.finished) {
           document.getElementById('carromEndTitle').textContent = 'الفائز: ' + (state.winnerName || 'لاعب');
-          document.getElementById('carromEndSub').textContent = 'النتيجة: ' + (state.p1Score || 0) + ' - ' + (state.p2Score || 0) + ' (+120 نقطة)';
+          document.getElementById('carromEndSub').textContent = 'النتيجة: ' + (state.p1Score || 0) + ' - ' + (state.p2Score || 0) + ' (+50 نقطة)';
           endBanner.classList.remove('hidden-view');
           if (handledWinRound !== state.roundId) {
             handledWinRound = state.roundId;
             if ((state.round || 1) < (state.maxRounds || 3)) {
               RoundCountdown.play({
                 title: 'انتهت الجولة ' + state.round,
+                winner: state.winnerName || '',
                 sub: 'الجولة التالية تبدأ بعد...',
                 endsAt: state.countdownEndsAt || 0,
                 onDone: () => {
@@ -9190,7 +9285,49 @@
         const r = canvas.getBoundingClientRect();
         const cx = e.touches ? e.touches[0].clientX : e.clientX;
         const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: ((cx - r.left) / r.width) * S, y: ((cy - r.top) / r.height) * S };
+        const x = ((cx - r.left) / r.width) * S;
+        const y = ((cy - r.top) / r.height) * S;
+        return mySlotLocal === 2 ? { x: S - x, y: S - y } : { x, y };
+      }
+
+      function pushLivePos(x, y, aim, force) {
+        const now = Date.now();
+        if (!force && (now - lastLivePushAt) < 55) return;
+        lastLivePushAt = now;
+        const room = RoomsModule.getRoom(), me = AuthModule.getCurrentUser();
+        if (!room || !me || !state || !window.FirebaseSyncModule) return;
+        const ref = window.FirebaseSyncModule.getDbRef('rooms/' + room.code + '/carromState/livePos');
+        if (!ref) return;
+        ref.set({
+          roundId: state.roundId,
+          fromId: me.email,
+          x: Number(x.toFixed(1)),
+          y: Number(y.toFixed(1)),
+          aim: aim ? { x: Number(aim.x.toFixed(1)), y: Number(aim.y.toFixed(1)) } : null,
+          ts: now
+        });
+      }
+
+      function pushLiveShot(sx, sy, vx, vy) {
+        const room = RoomsModule.getRoom(), me = AuthModule.getCurrentUser();
+        if (!room || !me || !state || !window.FirebaseSyncModule) return;
+        const shotId = 'sh_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        lastLiveShotId = shotId;
+        const ref = window.FirebaseSyncModule.getDbRef('rooms/' + room.code + '/carromState/liveShot');
+        if (ref) {
+          ref.set({
+            id: shotId,
+            roundId: state.roundId,
+            fromId: me.email,
+            sx: Number(sx.toFixed(1)),
+            sy: Number(sy.toFixed(1)),
+            vx: Number(vx.toFixed(3)),
+            vy: Number(vy.toFixed(3)),
+            ts: Date.now()
+          });
+        }
+        const posRef = window.FirebaseSyncModule.getDbRef('rooms/' + room.code + '/carromState/livePos');
+        if (posRef) posRef.remove();
       }
 
       function launchShot(vx, vy, fromRemote) {
@@ -9283,11 +9420,13 @@
         if (slider) {
           slider.addEventListener('input', () => {
             if (!myTurnLocal || simActive) return;
-            const pct = (Number(slider.value) - 18) / 64;
+            let pct = clamp((Number(slider.value) - 18) / 64, 0, 1);
+            if (mySlotLocal === 2) pct = 1 - pct;
             const striker = simPieces.find(p => p && p.type === 'striker');
             if (striker) {
               striker.x = clamp(114 + pct * (S - 228), 114, S - 114);
               renderBoard();
+              pushLivePos(striker.x, striker.y, null, false);
             }
           });
         }
@@ -9304,6 +9443,8 @@
         const moveDrag = (e) => {
           if (!dragging) return;
           dragCur = canvasPt(e);
+          const striker = simPieces.find(p => p && p.type === 'striker');
+          if (striker) pushLivePos(striker.x, striker.y, dragCur, false);
           renderBoard();
           if (e.cancelable) e.preventDefault();
         };
@@ -9315,11 +9456,12 @@
           const dx = striker.x - dragCur.x, dy = striker.y - dragCur.y;
           const dist = Math.hypot(dx, dy);
           dragCur = null;
-          if (dist < 12) { renderBoard(); return; }
+          if (dist < 12) { pushLivePos(striker.x, striker.y, null, true); renderBoard(); return; }
           const speed = Math.min(dist, 120) * 0.24;
           const vx = (dx / dist) * speed, vy = (dy / dist) * speed;
           const room = RoomsModule.getRoom(), self = RoomsModule.getSelf();
           if (room && self && state) {
+            pushLiveShot(striker.x, striker.y, vx, vy);
             RealtimeBus.emit({ type: 'CARROM_SHOT', roomCode: room.code, fromId: self.id, roundId: state.roundId, sx: striker.x, sy: striker.y, vx, vy });
           }
           launchShot(vx, vy, false);
