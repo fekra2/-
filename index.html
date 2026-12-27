@@ -1904,6 +1904,246 @@
       }
     }
 
+
+    /* === Open Full-Page Layout (No giant single outer box on Friends / Rooms / Chat / Profile) === */
+    #tabFriendsView > .card,
+    #tabRoomsView > #roomLobbyBox.card,
+    #tabChatView > #dmListView.card,
+    #tabChatView > #dmThreadView > .card,
+    #tabProfileView > #profileMainCard.card:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 0 12px !important;
+      border-radius: 0 !important;
+    }
+    /* Crisp individual cards floating cleanly across the full page */
+    #tabFriendsView .my-id-strip,
+    #tabFriendsView .sub-tabs-bar,
+    #tabFriendsView .friend-row,
+    #tabFriendsView .lb-row,
+    #tabFriendsView .empty-state,
+    #tabRoomsView #roomLobbyBox .input-box,
+    #tabRoomsView #roomLobbyBox .friend-row,
+    #tabRoomsView #roomLobbyBox .empty-state,
+    #tabChatView #dmListView .friend-row,
+    #tabChatView #dmListView .empty-state,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .stat-tile,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .xp-box,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .history-row,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .my-id-strip,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .room-code-box,
+    #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .input-box {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.045);
+    }
+    #tabFriendsView .friend-row,
+    #tabChatView #dmListView .friend-row,
+    #tabRoomsView #roomLobbyBox .friend-row {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    #tabFriendsView .my-id-strip,
+    #tabProfileView .my-id-strip {
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    #tabProfileView .xp-box {
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+    #tabProfileView .stat-tile {
+      border-radius: 16px;
+    }
+    #tabFriendsView .sub-tabs-bar {
+      border-radius: 16px;
+      padding: 5px;
+    }
+    #tabFriendsView .input-box {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    #tabFriendsView .empty-state,
+    #tabChatView #dmListView .empty-state,
+    #tabRoomsView #roomLobbyBox .empty-state {
+      border-radius: 16px;
+      padding: 20px 14px;
+    }
+    /* Dark mode parity for unboxed floating cards */
+    body.dark-theme #tabFriendsView .my-id-strip,
+    body.dark-theme #tabFriendsView .sub-tabs-bar,
+    body.dark-theme #tabFriendsView .friend-row,
+    body.dark-theme #tabFriendsView .lb-row,
+    body.dark-theme #tabFriendsView .empty-state,
+    body.dark-theme #tabFriendsView .input-box,
+    body.dark-theme #tabRoomsView #roomLobbyBox .input-box,
+    body.dark-theme #tabRoomsView #roomLobbyBox .friend-row,
+    body.dark-theme #tabRoomsView #roomLobbyBox .empty-state,
+    body.dark-theme #tabChatView #dmListView .friend-row,
+    body.dark-theme #tabChatView #dmListView .empty-state,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .stat-tile,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .xp-box,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .history-row,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .my-id-strip,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .room-code-box,
+    body.dark-theme #tabProfileView #profileMainCard:not(.ct_night):not(.ct_emerald):not(.ct_aurora):not(.ct_gold):not(.ct_royal) .input-box {
+      background: rgba(20, 30, 56, 0.88) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+    }
+    /* Keep comfortable side spacing across full mobile screen */
+    .app-container {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+
+
+    /* === Full-Bleed Profile Card Theme Across Entire Page Frame === */
+    body.profile-tab-active.profile-ct-active #profileMainCard {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 0 14px !important;
+    }
+    body.profile-tab-active.profile-ct-night {
+      background: linear-gradient(170deg, #0f172a 0%, #1e1b4b 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.profile-tab-active.profile-ct-night .app-topbar-curve path { fill: #0f172a !important; }
+    body.profile-tab-active.profile-ct-night .stat-tile,
+    body.profile-tab-active.profile-ct-night .xp-box,
+    body.profile-tab-active.profile-ct-night .history-row,
+    body.profile-tab-active.profile-ct-night .my-id-strip,
+    body.profile-tab-active.profile-ct-night .room-code-box {
+      background: rgba(255,255,255,0.07) !important;
+      border-color: rgba(129,140,248,0.28) !important;
+    }
+
+    body.profile-tab-active.profile-ct-emerald {
+      background: linear-gradient(170deg, #ecfdf5 0%, #a7f3d0 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.profile-tab-active.profile-ct-emerald .app-topbar-curve path { fill: #ecfdf5 !important; }
+    body.dark-theme.profile-tab-active.profile-ct-emerald {
+      background: linear-gradient(170deg, #022c22 0%, #065f46 100%) !important;
+    }
+    body.dark-theme.profile-tab-active.profile-ct-emerald .app-topbar-curve path { fill: #022c22 !important; }
+
+    body.profile-tab-active.profile-ct-aurora {
+      background: linear-gradient(170deg, #f5f3ff 0%, #fbcfe8 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.profile-tab-active.profile-ct-aurora .app-topbar-curve path { fill: #f5f3ff !important; }
+    body.dark-theme.profile-tab-active.profile-ct-aurora {
+      background: linear-gradient(170deg, #2e1065 0%, #831843 100%) !important;
+    }
+    body.dark-theme.profile-tab-active.profile-ct-aurora .app-topbar-curve path { fill: #2e1065 !important; }
+
+    body.profile-tab-active.profile-ct-gold {
+      background: linear-gradient(170deg, #fefce8 0%, #fde68a 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.profile-tab-active.profile-ct-gold .app-topbar-curve path { fill: #fefce8 !important; }
+    body.dark-theme.profile-tab-active.profile-ct-gold {
+      background: linear-gradient(170deg, #422006 0%, #92400e 100%) !important;
+    }
+    body.dark-theme.profile-tab-active.profile-ct-gold .app-topbar-curve path { fill: #422006 !important; }
+
+    body.profile-tab-active.profile-ct-royal {
+      background: linear-gradient(160deg, #fef9c3 0%, #f3e8ff 48%, #fce7f3 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.profile-tab-active.profile-ct-royal .app-topbar-curve path { fill: #fef9c3 !important; }
+    body.dark-theme.profile-tab-active.profile-ct-royal {
+      background: linear-gradient(160deg, #1e1b4b 0%, #3b0764 52%, #500724 100%) !important;
+    }
+    body.dark-theme.profile-tab-active.profile-ct-royal .app-topbar-curve path { fill: #1e1b4b !important; }
+
+    body.profile-tab-active.profile-ct-active #appShell,
+    body.profile-tab-active.profile-ct-active .app-container {
+      background: transparent !important;
+    }
+    body.profile-tab-active.profile-ct-royal .stat-tile,
+    body.profile-tab-active.profile-ct-royal .xp-box,
+    body.profile-tab-active.profile-ct-royal .history-row,
+    body.profile-tab-active.profile-ct-royal .my-id-strip,
+    body.profile-tab-active.profile-ct-royal .room-code-box {
+      background: rgba(255,255,255,0.45) !important;
+      border-color: rgba(234,179,8,0.38) !important;
+    }
+    body.dark-theme.profile-tab-active.profile-ct-royal .stat-tile,
+    body.dark-theme.profile-tab-active.profile-ct-royal .xp-box,
+    body.dark-theme.profile-tab-active.profile-ct-royal .history-row,
+    body.dark-theme.profile-tab-active.profile-ct-royal .my-id-strip,
+    body.dark-theme.profile-tab-active.profile-ct-royal .room-code-box {
+      background: rgba(15,23,42,0.45) !important;
+      border-color: rgba(250,204,21,0.32) !important;
+    }
+
+    /* === Friend Profile Viewer Modal === */
+    .fp-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 6px 0 12px;
+    }
+    .fp-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .fp-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .fp-avatar.has-frame { box-sizing: border-box; }
+    .fp-avatar.frame-bronze { border: 4px solid #cd7f32 !important; }
+    .fp-avatar.frame-sky { border: 4px solid #0ea5e9 !important; }
+    .fp-avatar.frame-emerald { border: 4px solid #10b981 !important; }
+    .fp-avatar.frame-violet { border: 4px solid #9333ea !important; }
+    .fp-avatar.frame-ruby { border: 4px solid #e11d48 !important; }
+    .fp-avatar.frame-gold { border: 4px solid #eab308 !important; }
+    .fp-avatar.frame-diamond { border: 4px solid #67e8f9 !important; outline: 2.5px solid #818cf8; }
+    .fp-avatar.frame-royal { border: 4px solid #facc15 !important; outline: 3px solid #a855f7; }
+    .fp-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .fp-id-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.14);
+    }
+    .fp-sheet.ct_night { background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%) !important; color: #f8fafc; border-color: rgba(129,140,248,0.45) !important; }
+    .fp-sheet.ct_emerald { background: linear-gradient(160deg, #ecfdf5 0%, #d1fae5 100%) !important; border-color: #10b981 !important; }
+    body.dark-theme .fp-sheet.ct_emerald { background: linear-gradient(160deg, #022c22 0%, #064e3b 100%) !important; }
+    .fp-sheet.ct_aurora { background: linear-gradient(160deg, #f5f3ff 0%, #fce7f3 100%) !important; border-color: #c084fc !important; }
+    body.dark-theme .fp-sheet.ct_aurora { background: linear-gradient(160deg, #2e1065 0%, #4c0519 100%) !important; }
+    .fp-sheet.ct_gold { background: linear-gradient(160deg, #fefce8 0%, #fef3c7 100%) !important; border-color: #f59e0b !important; }
+    body.dark-theme .fp-sheet.ct_gold { background: linear-gradient(160deg, #422006 0%, #78350f 100%) !important; }
+    .fp-sheet.ct_royal { background: linear-gradient(150deg, #fef9c3 0%, #f3e8ff 50%, #fce7f3 100%) !important; border: 2px solid #eab308 !important; }
+    body.dark-theme .fp-sheet.ct_royal { background: linear-gradient(150deg, #1e1b4b 0%, #3b0764 55%, #500724 100%) !important; border: 2px solid #facc15 !important; }
+    .friend-info.clickable-fp { cursor: pointer; }
+    #activeChatTitle { cursor: pointer; }
+
   </style>
 </head>
 <body>
@@ -3083,6 +3323,48 @@
     </div>
   </div>
 
+  <!-- نافذة تأكيد إزالة صديق -->
+  <div class="mini-modal-backdrop" id="confirmRemoveFriendModal" style="z-index:1250;">
+    <div class="mini-modal-sheet" style="max-width:360px;text-align:center;">
+      <h3 class="sheet-title" style="margin-bottom:6px;">تأكيد إزالة الصديق</h3>
+      <p class="sheet-sub" id="confirmRemoveFriendText" style="margin-bottom:16px;">هل أنت متأكد من إزالة هذا الصديق من قائمتك؟</p>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-danger-soft" id="confirmRemoveFriendYesBtn" style="flex:1;height:42px;font-weight:800;">تأكيد الإزالة</button>
+        <button type="button" class="btn-secondary" id="confirmRemoveFriendCancelBtn" style="flex:1;height:42px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الملف التعريفي للصديق -->
+  <div class="mini-modal-backdrop" id="friendProfileModal" style="z-index:1220;">
+    <div class="mini-modal-sheet fp-sheet" id="friendProfileSheet" style="max-width:420px;max-height:86vh;overflow-y:auto;">
+      <div class="fp-hero">
+        <div class="fp-avatar" id="fpAvatar">ف</div>
+        <div class="fp-name-row" id="fpNameRow">—</div>
+        <div id="fpTitleTag" class="hidden-view"></div>
+        <span class="fp-id-pill" id="fpIdPill">آيدي: —</span>
+      </div>
+      <div class="profile-stat-row" style="margin-bottom:10px;">
+        <div class="stat-tile"><div class="stat-val" id="fpScoreVal">0</div><div class="stat-lbl">النقاط</div></div>
+        <div class="stat-tile"><div class="stat-val" id="fpFriendsVal">0</div><div class="stat-lbl">الأصدقاء</div></div>
+        <div class="stat-tile"><div class="stat-val" id="fpLevelVal">0</div><div class="stat-lbl">المستوى</div></div>
+      </div>
+      <div class="xp-box" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;">
+          <span id="fpLevelLabel">المستوى 0</span>
+          <span style="color:var(--text-muted);font-size:11px;" id="fpXpLabel">0 / 200 نقطة</span>
+        </div>
+        <div class="xp-bar-track"><div class="xp-bar-fill" id="fpXpBar" style="width:0%;"></div></div>
+      </div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">الألقاب والشارات</div>
+      <div class="badges-wrap" id="fpBadgesWrap" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-primary" id="fpChatBtn" style="flex:1;height:42px;">مراسلة</button>
+        <button type="button" class="btn-secondary" id="closeFriendProfileBtn" style="flex:1;height:42px;">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة باس المستوى والمزايا (Game Pass) -->
   <div class="mini-modal-backdrop" id="gamePassModal" style="z-index:1200;">
     <div class="mini-modal-sheet" style="max-width:460px;max-height:84vh;display:flex;flex-direction:column;">
@@ -3904,6 +4186,7 @@
         if (patch.name) users[idx].name = patch.name;
         if ('avatarUrl' in patch) users[idx].avatarUrl = patch.avatarUrl || '';
         if ('cosmetics' in patch) users[idx].cosmetics = patch.cosmetics || {};
+        if ('badges' in patch) users[idx].badges = Array.isArray(patch.badges) ? patch.badges : ['starter'];
         saveUsers(users);
         currentUser = users[idx];
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertUser(currentUser);
@@ -4178,6 +4461,7 @@
       function switchTab(tabId) {
         const views = { games: 'tabGamesView', friends: 'tabFriendsView', rooms: 'tabRoomsView', chat: 'tabChatView', profile: 'tabProfileView' };
         Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('hidden-view', k !== tabId));
+        document.body.classList.toggle('profile-tab-active', tabId === 'profile');
         document.querySelectorAll('.liquid-nav-item').forEach(btn => {
           const active = btn.dataset.tab === tabId;
           btn.classList.toggle('active', active);
@@ -4370,12 +4654,17 @@
             tEl.textContent = '';
           }
         }
-        // Card theme
+        // Card theme (full-bleed across the entire profile page frame)
         const card = document.getElementById('profileMainCard');
+        const bodyCt = ['profile-ct-active', 'profile-ct-night', 'profile-ct-emerald', 'profile-ct-aurora', 'profile-ct-gold', 'profile-ct-royal'];
+        bodyCt.forEach(cls => document.body.classList.remove(cls));
         if (card) {
           CT_CLASSES.forEach(cls => card.classList.remove(cls));
-          const ct = getCardThemeClass(user);
-          if (ct) card.classList.add(ct);
+        }
+        const ct = getCardThemeClass(user);
+        if (ct) {
+          document.body.classList.add('profile-ct-active', 'profile-' + ct.replace('_', '-'));
+          if (card) card.classList.add(ct);
         }
       }
       function renderModal() {
@@ -4468,8 +4757,91 @@
         });
       }
       init();
-      return { REWARDS, getFrameClass, getNameColorClass, getTitleObj, applyToProfileDOM, renderModal };
+      return { REWARDS, getFrameClass, getNameColorClass, getTitleObj, getCardThemeClass, applyToProfileDOM, renderModal };
     })();
+
+    const FriendProfileModule = (function () {
+      const BADGES_DEF = [
+        { id: 'starter', label: 'مبتدئ فكرة' },
+        { id: 'speed', label: 'ملك السرعة' },
+        { id: 'artist', label: 'رسّام محترف' },
+        { id: 'memory', label: 'ذاكرة حديدية' },
+        { id: 'genius', label: 'عقل رياضي' },
+        { id: 'detective', label: 'كاشف السالفة' }
+      ];
+      function open(email) {
+        if (!email) return;
+        const user = AuthModule.getUsers().find(u => u.email === email);
+        if (!user) { UtilsModule.showToast('لم يتم العثور على بيانات اللاعب'); return; }
+        const me = AuthModule.getCurrentUser();
+        const isMe = !!(me && me.email === email);
+        const modal = document.getElementById('friendProfileModal');
+        const sheet = document.getElementById('friendProfileSheet');
+        if (!modal || !sheet) return;
+        ['ct_night', 'ct_emerald', 'ct_aurora', 'ct_gold', 'ct_royal'].forEach(c => sheet.classList.remove(c));
+        const ct = GamePassModule.getCardThemeClass ? GamePassModule.getCardThemeClass(user) : '';
+        if (ct) sheet.classList.add(ct);
+        const av = document.getElementById('fpAvatar');
+        if (av) {
+          av.className = 'fp-avatar';
+          const fc = GamePassModule.getFrameClass(user);
+          if (fc) av.classList.add('has-frame', fc);
+          av.style.background = UtilsModule.avatarColor(user.email);
+          av.innerHTML = UtilsModule.renderAvatarInner(user);
+        }
+        const nc = GamePassModule.getNameColorClass(user);
+        const nr = document.getElementById('fpNameRow');
+        if (nr) nr.innerHTML = `<span class="${nc}">${UtilsModule.escapeHtml(user.name || 'لاعب')}</span> ${LevelModule.renderBadgeForUser(user, 'lg')}`;
+        const tEl = document.getElementById('fpTitleTag');
+        const tObj = GamePassModule.getTitleObj(user);
+        if (tEl) {
+          if (tObj) {
+            tEl.className = 'profile-title-pill' + (tObj.royal ? ' is-royal' : '');
+            tEl.textContent = tObj.text;
+          } else {
+            tEl.className = 'hidden-view';
+            tEl.textContent = '';
+          }
+        }
+        const idEl = document.getElementById('fpIdPill');
+        if (idEl) idEl.textContent = 'آيدي: ' + (user.friendCode || '—');
+        const sc = Number(user.score) || 0;
+        const lv = LevelModule.getInfo(sc, user.email);
+        const fCount = (window.FriendsModule && window.FriendsModule.getFriendCount) ? window.FriendsModule.getFriendCount(user.email) : 0;
+        document.getElementById('fpScoreVal').textContent = String(sc);
+        document.getElementById('fpFriendsVal').textContent = String(fCount);
+        document.getElementById('fpLevelVal').textContent = String(lv.level);
+        document.getElementById('fpLevelLabel').innerHTML = 'المستوى ' + lv.level + ' ' + LevelModule.renderBadgeForUser(user, 'compact');
+        document.getElementById('fpXpLabel').textContent = lv.isMax ? (lv.isOwner ? 'الحد الأقصى الملكي (99)' : 'الحد الأقصى (99)') : (lv.currentXp + ' / ' + lv.nextXp + ' نقطة');
+        const br = document.getElementById('fpXpBar');
+        if (br) { br.style.width = lv.progressPct.toFixed(1) + '%'; br.classList.toggle('is-max', lv.tier === 99); }
+        const bw = document.getElementById('fpBadgesWrap');
+        if (bw) {
+          const unlocked = Array.isArray(user.badges) && user.badges.length ? user.badges : ['starter'];
+          bw.innerHTML = BADGES_DEF.map(b => `<span class="badge-pill ${unlocked.includes(b.id) ? '' : 'locked'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 6 6 .9-4.5 4.4 1.1 6.2L12 16.5 6.4 19.5l1.1-6.2L3 8.9 9 8z"/></svg>${b.label}</span>`).join('');
+        }
+        const chatBtn = document.getElementById('fpChatBtn');
+        if (chatBtn) {
+          chatBtn.classList.toggle('hidden-view', isMe);
+          chatBtn.onclick = () => {
+            modal.classList.remove('open');
+            if (window.DirectChatModule) {
+              window.DirectChatModule.openChatWith(email);
+              BottomNavModule.switchTab('chat');
+            }
+          };
+        }
+        modal.classList.add('open');
+      }
+      function init() {
+        const modal = document.getElementById('friendProfileModal');
+        document.getElementById('closeFriendProfileBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+        modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+      }
+      init();
+      return { open };
+    })();
+    window.FriendProfileModule = FriendProfileModule;
 
     const FriendsModule = (function () {
       const REQ_KEY = 'fikra_v2_friend_requests';
@@ -4638,16 +5010,29 @@
             const badge = fRoom ? ` <span class="dm-room-mini-tag ${fRoom.isLocked ? 'locked' : ''}">${fRoom.isLocked ? '<span class="ui-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>' : '<span class="ui-ico" style="width:13px;height:13px;vertical-align:-2px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15.5 11h.01M18 13h.01"/></svg></span>'} غرفة</span>` : '';
             const row = document.createElement('div'); row.className = 'friend-row';
             row.innerHTML = `
-              <div class="friend-info">
+              <div class="friend-info clickable-fp" data-fp="${f.email}" title="عرض الملف التعريفي">
                 <div class="player-avatar ${GamePassModule.getFrameClass(f) ? ('has-frame ' + GamePassModule.getFrameClass(f)) : ''}" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
                 <div><div class="friend-name"><span class="${GamePassModule.getNameColorClass(f)}">${UtilsModule.escapeHtml(f.name)}</span> ${LevelModule.renderBadgeForUser(f, 'compact')}${badge}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
               </div>
               <div class="friend-actions">
+                <button type="button" class="mini-chip-btn" data-fp="${f.email}">ملفه</button>
                 <button type="button" class="mini-chip-btn primary" data-dm="${f.email}">دردشة</button>
                 <button type="button" class="mini-chip-btn danger" data-rm="${f.email}">إزالة</button>
               </div>`;
+            row.querySelectorAll('[data-fp]').forEach(el => el.addEventListener('click', () => FriendProfileModule.open(f.email)));
             row.querySelector('[data-dm]').addEventListener('click', () => { DirectChatModule.openChatWith(f.email); BottomNavModule.switchTab('chat'); });
-            row.querySelector('[data-rm]').addEventListener('click', () => removeFriend(f.email));
+            row.querySelector('[data-rm]').addEventListener('click', () => {
+              const modal = document.getElementById('confirmRemoveFriendModal');
+              const txt = document.getElementById('confirmRemoveFriendText');
+              const yesBtn = document.getElementById('confirmRemoveFriendYesBtn');
+              const noBtn = document.getElementById('confirmRemoveFriendCancelBtn');
+              if (!modal || !yesBtn || !noBtn) { removeFriend(f.email); return; }
+              if (txt) txt.textContent = 'هل أنت متأكد من إزالة «' + (f.name || 'الصديق') + '» من قائمة أصدقائك؟';
+              yesBtn.onclick = () => { modal.classList.remove('open'); removeFriend(f.email); };
+              noBtn.onclick = () => modal.classList.remove('open');
+              modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+              modal.classList.add('open');
+            });
             list.appendChild(row);
           });
         }
@@ -4688,7 +5073,14 @@
           if (m.type === 'FRIENDS_UPDATED' || m.type === 'USERS_UPDATED' || m.type === 'ROOMS_UPDATED' || m.key === REQ_KEY) render();
         });
       }
-      return { init, render, getMyFriends, switchSubTab };
+      function getFriendCount(email) {
+        if (!email) return 0;
+        const accepted = getRequests().filter(r => r.status === 'accepted' && (r.fromEmail === email || r.toEmail === email));
+        return new Set(accepted.map(r => r.fromEmail === email ? r.toEmail : r.fromEmail)).size;
+      }
+      const api = { init, render, getMyFriends, switchSubTab, getFriendCount };
+      window.FriendsModule = api;
+      return api;
     })();
     /* -------------------- نهاية القسم 5: friends.js --------------------------- */
 
@@ -4783,7 +5175,9 @@
         activePeerEmail = friendEmail;
         document.getElementById('dmListView').classList.add('hidden-view');
         document.getElementById('dmThreadView').classList.remove('hidden-view');
-        document.getElementById('activeChatTitle').innerHTML = `<span class="${GamePassModule.getNameColorClass(friend)}">${UtilsModule.escapeHtml(friend.name)}</span> ${LevelModule.renderBadgeForUser(friend, 'compact')}`;
+        const _actTitle = document.getElementById('activeChatTitle');
+        _actTitle.innerHTML = `<span class="${GamePassModule.getNameColorClass(friend)}">${UtilsModule.escapeHtml(friend.name)}</span> ${LevelModule.renderBadgeForUser(friend, 'compact')}`;
+        _actTitle.onclick = () => FriendProfileModule.open(friendEmail);
         document.getElementById('activeChatSub').textContent = 'آيدي: ' + friend.friendCode;
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchDmThread(pairKey(me.email, friendEmail));
         updateActiveRoomHeader();
@@ -4916,7 +5310,9 @@
           }
         });
       }
-      return { init, renderFriendsList, openChatWith, updateUnreadDot, updateActiveRoomHeader };
+      const api = { init, renderFriendsList, openChatWith, updateUnreadDot, updateActiveRoomHeader };
+      window.DirectChatModule = api;
+      return api;
     })();
     /* -------------------- نهاية القسم 6: direct-chat.js ----------------------- */
 
@@ -6833,6 +7229,8 @@
         if (user.avatarUrl) avEl.innerHTML = `<img src="${user.avatarUrl}" alt="" />`;
         else avEl.textContent = user.name.charAt(0);
         document.getElementById('profileNameVal').innerHTML = `<span class="gp-name-span">${UtilsModule.escapeHtml(user.name)}</span> ${LevelModule.renderBadgeForUser(_freshProfile, 'lg')}`;
+        const _profTabEl = document.getElementById('tabProfileView');
+        if (_profTabEl) document.body.classList.toggle('profile-tab-active', !_profTabEl.classList.contains('hidden-view'));
         if (typeof GamePassModule !== 'undefined') GamePassModule.applyToProfileDOM(_freshProfile);
         document.getElementById('editProfileNameInput').value = user.name;
         document.getElementById('profileEmailVal').textContent = user.email;
@@ -7230,7 +7628,7 @@
         { id: 'detective', label: 'كاشف السالفة' }
       ];
       function readBadges() { try { return JSON.parse(localStorage.getItem(BADGE_KEY) || '["starter"]'); } catch (e) { return ['starter']; } }
-      function unlockBadge(id) { const a = readBadges(); if (!a.includes(id)) { a.push(id); localStorage.setItem(BADGE_KEY, JSON.stringify(a)); renderProfileExtras(); } }
+      function unlockBadge(id) { const a = readBadges(); if (!a.includes(id)) { a.push(id); localStorage.setItem(BADGE_KEY, JSON.stringify(a)); AuthModule.updateProfileInfo({ badges: a }); renderProfileExtras(); } }
       function recordMatch(game, res, pts) {
         let list = []; try { list = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) {}
         list.unshift({ game, res, pts: pts || 0, ts: Date.now() });
@@ -7270,7 +7668,10 @@
           const isMe = p.email === me.email, sc = Number(p.score) || 0, _lv = LevelModule.getInfo(sc, p.email);
           const rCls = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : '';
           const row = document.createElement('div'); row.className = 'lb-row' + (isMe ? ' is-me' : '');
+          row.style.cursor = 'pointer';
+          row.title = 'اضغط لعرض الملف التعريفي';
           row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;"><span class="lb-rank ${rCls}">${idx + 1}</span><div style="min-width:0;"><div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:5px;"><span class="${GamePassModule.getNameColorClass(p)}">${UtilsModule.escapeHtml(p.name)}</span> ${LevelModule.renderBadgeForUser(p, 'compact')}${isMe ? ' <span style="font-size:11px;color:var(--text-muted);">(أنت)</span>' : ''}</div><div style="font-size:11px;color:var(--text-muted);">المستوى ${_lv.level}${_lv.isMax ? ' • أقصى مستوى' : ''}</div></div></div><span class="player-score">${sc} نقطة</span>`;
+          row.addEventListener('click', () => FriendProfileModule.open(p.email));
           box.appendChild(row);
         });
       }
