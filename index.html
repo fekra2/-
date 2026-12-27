@@ -2910,21 +2910,24 @@
           <div class="section-heading">
             <div>
               <h2 class="section-title">الأصدقاء</h2>
-              <p class="section-sub">أرسل طلب صداقة بالآيدي السهل أو البريد الإلكتروني</p>
+              <p class="section-sub">أرسل طلب صداقة بالآيدي أو اليوزر (@) أو البريد الإلكتروني</p>
             </div>
             <span class="pill-tag" id="friendsCountBadge">0</span>
           </div>
 
           <div class="my-id-strip">
             <div>
-              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">الآيدي الخاص بك</div>
-              <div class="my-id-val" id="friendsMyIdVal">00000</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">الآيدي واليوزر الخاص بك</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="my-id-val" id="friendsMyIdVal">00000</div>
+                <span class="pill-tag" id="friendsMyUsernameVal" dir="ltr" style="font-size:11.5px;display:none;">@—</span>
+              </div>
             </div>
             <button type="button" class="btn-secondary" id="friendsCopyMyIdBtn" style="height:36px;padding:0 14px;font-size:12.5px;">نسخ الآيدي</button>
           </div>
 
           <form class="add-friend-bar" id="sendFriendReqForm">
-            <div class="input-box"><input type="text" id="friendLookupInput" placeholder="الآيدي (مثال: 48219) أو البريد" dir="auto" /></div>
+            <div class="input-box"><input type="text" id="friendLookupInput" placeholder="الآيدي (11111) أو اليوزر (@i) أو البريد" dir="auto" /></div>
             <button type="submit" class="btn-primary" style="width:auto;padding:0 16px;height:46px;">إرسال طلب</button>
           </form>
           <div id="friendReqFeedback" class="inline-feedback hidden-view"></div>
@@ -3461,16 +3464,28 @@
               <div id="profileTitleTag" class="hidden-view"></div>
               <div style="font-size:12.5px;color:var(--text-muted);direction:ltr;text-align:right;" id="profileEmailVal">—</div>
               <div class="room-code-box" style="margin-top:6px;padding:4px 10px;">
-                <span style="font-size:11px;color:var(--text-muted);">الآيدي الخاص بك:</span>
+                <span style="font-size:11px;color:var(--text-muted);">الآيدي:</span>
                 <span class="room-code-val" style="font-size:14px;letter-spacing:2px;" id="profileFriendCode">00000</span>
                 <button type="button" class="link-btn" id="copyFriendCodeBtn">نسخ</button>
               </div>
+              <div class="room-code-box" style="margin-top:5px;padding:4px 10px;">
+                <span style="font-size:11px;color:var(--text-muted);">اليوزر:</span>
+                <span class="room-code-val" style="font-size:13.5px;letter-spacing:0.3px;" id="profileUsernameVal" dir="ltr">لم يُعيّن</span>
+                <button type="button" class="link-btn" id="copyUsernameBtn">نسخ</button>
+              </div>
             </div>
           </div>
-          <div class="edit-name-row" style="margin-bottom:12px;">
+          <div class="edit-name-row" style="margin-bottom:8px;">
             <div class="input-box" style="flex:1;height:40px;"><input type="text" id="editProfileNameInput" placeholder="اكتب اسمك الجديد..." style="font-size:13px;" /></div>
             <button type="button" class="btn-secondary" id="saveProfileNameBtn" style="height:40px;padding:0 13px;font-size:12.5px;">حفظ الاسم</button>
             <button type="button" class="btn-secondary" id="changeAvatarBtn" style="height:40px;padding:0 11px;font-size:12px;">الصورة</button>
+          </div>
+          <div class="edit-name-row" style="margin-bottom:12px;">
+            <div class="input-box" style="flex:1;height:40px;">
+              <span style="font-size:13px;font-weight:700;color:var(--text-muted);padding-inline-end:4px;" dir="ltr">@</span>
+              <input type="text" id="editProfileUsernameInput" placeholder="يوزر مميز (3 أحرف على الأقل)" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" style="font-size:13px;text-align:left;" />
+            </div>
+            <button type="button" class="btn-secondary" id="saveProfileUsernameBtn" style="height:40px;padding:0 13px;font-size:12.5px;">حفظ اليوزر</button>
           </div>
           <div class="profile-stat-row">
             <div class="stat-tile"><div class="stat-val" id="statScore">0</div><div class="stat-lbl">النقاط</div></div>
@@ -3892,7 +3907,10 @@
         <div class="fp-avatar" id="fpAvatar">ف</div>
         <div class="fp-name-row" id="fpNameRow">—</div>
         <div id="fpTitleTag" class="hidden-view"></div>
-        <span class="fp-id-pill" id="fpIdPill">آيدي: —</span>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;">
+          <span class="fp-id-pill" id="fpIdPill">آيدي: —</span>
+          <span class="fp-id-pill" id="fpUsernamePill" dir="ltr" style="display:none;">@—</span>
+        </div>
       </div>
       <div class="profile-stat-row" style="margin-bottom:10px;">
         <div class="stat-tile"><div class="stat-val" id="fpScoreVal">0</div><div class="stat-lbl">النقاط</div></div>
@@ -4258,7 +4276,27 @@
 
       function upsertUser(user) {
         if (!db || !user || !user.email) return;
-        try { db.ref(ROOT + '/' + 'users/' + safeKey(user.email)).set(user); } catch (e) {}
+        try {
+          db.ref(ROOT + '/' + 'users/' + safeKey(user.email)).set(user);
+          const un = String(user.username || '').trim().toLowerCase().replace(/^@+/, '');
+          if (un) db.ref(ROOT + '/' + 'usernames/' + un).set(String(user.email).toLowerCase());
+        } catch (e) {}
+      }
+      async function isUsernameTakenRemote(uname, selfEmail) {
+        if (!db || !uname) return false;
+        try {
+          const snap = await db.ref(ROOT + '/usernames/' + uname).once('value');
+          const owner = snap.val();
+          if (owner && String(owner).toLowerCase() !== String(selfEmail || '').toLowerCase()) return true;
+        } catch (e) {}
+        return false;
+      }
+      function claimUsernameRemote(uname, oldUname, email) {
+        if (!db || !uname || !email) return;
+        try {
+          if (oldUname && oldUname !== uname) db.ref(ROOT + '/usernames/' + oldUname).remove();
+          db.ref(ROOT + '/usernames/' + uname).set(String(email).toLowerCase());
+        } catch (e) {}
       }
 
       function upsertFriendRequest(req) {
@@ -4444,7 +4482,7 @@
       }
 
       return {
-        init, connect, pushKey, upsertUser, upsertFriendRequest, removeFriendRequest,
+        init, connect, pushKey, upsertUser, isUsernameTakenRemote, claimUsernameRemote, upsertFriendRequest, removeFriendRequest,
         upsertRoom, fetchRoomOnce, joinRoomPlayer, leaveRoomPlayer, upsertInvite, removeInvite, removeRoom, registerHostDisconnect, pushDmMessage, markDmMessagesRead, watchDmThread, watchRoom, pushRoomEvent, safeKey,
         getDbRef: (subPath) => db ? db.ref(ROOT + '/' + subPath) : null,
         isApplyingRemote: () => applyingRemote,
@@ -4644,8 +4682,48 @@
       let pendingSignup = null, pendingForgot = null;
       let faceTimers = [], isScanning = false, onLoginCb = null, onLogoutCb = null;
 
+      const OWNER_EMAIL_SPECIAL = 'heemor14@gmail.com';
+      const OWNER_USERNAME_SPECIAL = 'i';
+      const OWNER_FRIEND_CODE_SPECIAL = '11111';
+
+      function normalizeUsername(raw) {
+        return String(raw || '').trim().toLowerCase().replace(/^@+/, '');
+      }
+      function isValidUsername(uname, email) {
+        const em = String(email || '').toLowerCase();
+        if (em === OWNER_EMAIL_SPECIAL && uname === OWNER_USERNAME_SPECIAL) return true;
+        if (!/^[a-z0-9_]{3,20}$/.test(uname)) return false;
+        if (uname === OWNER_USERNAME_SPECIAL) return false;
+        return true;
+      }
+      function isUsernameTakenLocal(uname, excludeEmail) {
+        const un = normalizeUsername(uname);
+        const ex = String(excludeEmail || '').toLowerCase();
+        if (un === OWNER_USERNAME_SPECIAL && ex !== OWNER_EMAIL_SPECIAL) return true;
+        return getUsers().some(u => u && String(u.email || '').toLowerCase() !== ex && normalizeUsername(u.username) === un);
+      }
+      function enforceOwnerIdentity(u) {
+        if (!u || !u.email) return false;
+        const isOwner = String(u.email).toLowerCase() === OWNER_EMAIL_SPECIAL;
+        let changed = false;
+        if (isOwner) {
+          if (u.username !== OWNER_USERNAME_SPECIAL) { u.username = OWNER_USERNAME_SPECIAL; changed = true; }
+          if (String(u.friendCode || '') !== OWNER_FRIEND_CODE_SPECIAL) { u.friendCode = OWNER_FRIEND_CODE_SPECIAL; changed = true; }
+        } else {
+          if (String(u.friendCode || '') === OWNER_FRIEND_CODE_SPECIAL) {
+            u.friendCode = generateEasyId(memoryUsers);
+            changed = true;
+          }
+          if (normalizeUsername(u.username) === OWNER_USERNAME_SPECIAL) {
+            u.username = '';
+            changed = true;
+          }
+        }
+        return changed;
+      }
       function generateEasyId(existingUsers) {
         const used = new Set((existingUsers || []).map(u => String(u.friendCode || '')));
+        used.add(OWNER_FRIEND_CODE_SPECIAL);
         for (let i = 0; i < 40; i++) {
           const code = String(Math.floor(10000 + Math.random() * 90000));
           if (!used.has(code)) return code;
@@ -4661,6 +4739,7 @@
               u.friendCode = generateEasyId(s);
               dirty = true;
             }
+            if (enforceOwnerIdentity(u)) dirty = true;
             if (typeof u.score !== 'number') { u.score = 0; dirty = true; }
           });
           if (dirty) UtilsModule.writeStorage(STORAGE_USERS_KEY, s);
@@ -4741,6 +4820,35 @@
         currentUser = users[idx];
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertUser(currentUser);
         return currentUser;
+      }
+
+      async function setUsername(raw) {
+        if (!currentUser) return { ok: false, error: 'سجّل دخولك أولاً' };
+        const isOwner = String(currentUser.email || '').toLowerCase() === OWNER_EMAIL_SPECIAL;
+        if (isOwner) {
+          return { ok: false, error: 'يوزر المالك ثابت ومحصور: @' + OWNER_USERNAME_SPECIAL };
+        }
+        const uname = normalizeUsername(raw);
+        if (!uname) return { ok: false, error: 'اكتب اليوزر أولاً' };
+        if (uname === OWNER_USERNAME_SPECIAL) return { ok: false, error: 'هذا اليوزر محجوز للمالك ولا يمكن استخدامه' };
+        if (uname.length < 3) return { ok: false, error: 'اليوزر لازم يكون 3 أحرف على الأقل' };
+        if (!/^[a-z0-9_]{3,20}$/.test(uname)) return { ok: false, error: 'استخدم أحرف إنجليزية، أرقام، أو شرطة سفلية (_) فقط (3-20)' };
+        if (isUsernameTakenLocal(uname, currentUser.email)) return { ok: false, error: 'هذا اليوزر مستخدم بالفعل، جرّب يوزر ثاني' };
+        if (window.FirebaseSyncModule && window.FirebaseSyncModule.isUsernameTakenRemote) {
+          const takenRemote = await window.FirebaseSyncModule.isUsernameTakenRemote(uname, currentUser.email);
+          if (takenRemote) return { ok: false, error: 'هذا اليوزر مستخدم بالفعل، جرّب يوزر ثاني' };
+        }
+        const users = getUsers(), idx = users.findIndex(u => u.email === currentUser.email);
+        if (idx === -1) return { ok: false, error: 'تعذّر العثور على حسابك' };
+        const oldUname = normalizeUsername(users[idx].username);
+        users[idx].username = uname;
+        saveUsers(users);
+        currentUser = users[idx];
+        if (window.FirebaseSyncModule) {
+          if (window.FirebaseSyncModule.claimUsernameRemote) window.FirebaseSyncModule.claimUsernameRemote(uname, oldUname, currentUser.email);
+          window.FirebaseSyncModule.upsertUser(currentUser);
+        }
+        return { ok: true, user: currentUser };
       }
 
       function showAlert(id, msg, type = 'error') { const el = document.getElementById(id); el.textContent = msg; el.className = 'form-alert show' + (type === 'info' ? ' info' : type === 'warn' ? ' warn' : ''); }
@@ -4949,7 +5057,7 @@
         showSignupView();
       }
 
-      return { init, logout, toggleFaceIdForCurrent, isLocalFaceEnrolled, updateProfileInfo, addUserScore, getCurrentUser: () => currentUser, getUsers };
+      return { init, logout, toggleFaceIdForCurrent, isLocalFaceEnrolled, updateProfileInfo, setUsername, normalizeUsername, addUserScore, getCurrentUser: () => currentUser, getUsers };
     })();
     /* -------------------- نهاية القسم 3: auth.js ------------------------------ */
 
@@ -5355,6 +5463,12 @@
         }
         const idEl = document.getElementById('fpIdPill');
         if (idEl) idEl.textContent = 'آيدي: ' + (user.friendCode || '—');
+        const unEl = document.getElementById('fpUsernamePill');
+        if (unEl) {
+          const un = String(user.username || '').trim().toLowerCase().replace(/^@+/, '');
+          if (un) { unEl.textContent = '@' + un; unEl.style.display = 'inline-flex'; }
+          else { unEl.style.display = 'none'; }
+        }
         const sc = Number(user.score) || 0;
         const lv = LevelModule.getInfo(sc, user.email);
         const fCount = (window.FriendsModule && window.FriendsModule.getFriendCount) ? window.FriendsModule.getFriendCount(user.email) : 0;
@@ -5429,17 +5543,21 @@
 
       function sendRequest(query) {
         const me = AuthModule.getCurrentUser(); if (!me) return;
-        const q = UtilsModule.toEnglishDigits(query).trim().toLowerCase().replace(/^#/, '');
+        const q = UtilsModule.toEnglishDigits(query).trim().toLowerCase().replace(/^[@#]+/, '');
         if (!q) {
-          setFeedback('أدخل الآيدي أو البريد الإلكتروني أولاً', false);
-          UtilsModule.showToast('أدخل الآيدي أو البريد الإلكتروني');
+          setFeedback('أدخل الآيدي أو اليوزر (@) أو البريد الإلكتروني أولاً', false);
+          UtilsModule.showToast('أدخل الآيدي أو اليوزر أولاً');
           return;
         }
         const users = AuthModule.getUsers();
-        const target = users.find(u => u.email.toLowerCase() === q || String(u.friendCode || '').toLowerCase() === q);
+        const target = users.find(u =>
+          u.email.toLowerCase() === q ||
+          String(u.friendCode || '').toLowerCase() === q ||
+          String(u.username || '').trim().toLowerCase().replace(/^@+/, '') === q
+        );
         if (!target) {
-          setFeedback('لم يتم العثور على حساب بالآيدي أو البريد: ' + q + ' — تأكد إن صديقك مسجّل ومتصل أونلاين', false);
-          UtilsModule.showToast('لا يوجد حساب مسجّل بهذا الآيدي أو البريد');
+          setFeedback('لم يتم العثور على حساب بالآيدي أو اليوزر: ' + q + ' — تأكد إن صديقك مسجّل ومتصل أونلاين', false);
+          UtilsModule.showToast('لا يوجد حساب بهذا الآيدي أو اليوزر');
           return;
         }
         if (target.email === me.email) {
@@ -5524,6 +5642,12 @@
         document.getElementById('statFriends').textContent = String(friends.length);
         const myIdEl = document.getElementById('friendsMyIdVal');
         if (myIdEl) myIdEl.textContent = me.friendCode || '—';
+        const myUnEl = document.getElementById('friendsMyUsernameVal');
+        if (myUnEl) {
+          const un = String(me.username || '').trim().toLowerCase().replace(/^@+/, '');
+          if (un) { myUnEl.textContent = '@' + un; myUnEl.style.display = 'inline-flex'; }
+          else { myUnEl.style.display = 'none'; }
+        }
 
         // الطلبات الواردة
         const incList = document.getElementById('incomingRequestsList');
@@ -5562,7 +5686,7 @@
             row.innerHTML = `
               <div class="friend-info clickable-fp" data-fp="${f.email}" title="عرض الملف التعريفي">
                 <div class="player-avatar ${GamePassModule.getFrameClass(f) ? ('has-frame ' + GamePassModule.getFrameClass(f)) : ''}" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
-                <div><div class="friend-name"><span class="${GamePassModule.getNameColorClass(f)}">${UtilsModule.escapeHtml(f.name)}</span> ${LevelModule.renderBadgeForUser(f, 'compact')}${badge}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+                <div><div class="friend-name"><span class="${GamePassModule.getNameColorClass(f)}">${UtilsModule.escapeHtml(f.name)}</span> ${LevelModule.renderBadgeForUser(f, 'compact')}${badge}</div><div class="friend-meta">${f.username ? ('<span dir="ltr" style="font-weight:700;color:var(--primary-500);">@' + UtilsModule.escapeHtml(String(f.username).replace(/^@+/, '')) + '</span> • ') : ''}آيدي: ${f.friendCode}</div></div>
               </div>
               <div class="friend-actions">
                 <button type="button" class="mini-chip-btn" data-fp="${f.email}">ملفه</button>
@@ -6147,7 +6271,7 @@
             row.innerHTML = `
               <div class="friend-info">
                 <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
-                <div><div class="friend-name">${UtilsModule.escapeHtml(f.name)} ${LevelModule.renderBadgeForUser(f, 'compact')}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+                <div><div class="friend-name">${UtilsModule.escapeHtml(f.name)} ${LevelModule.renderBadgeForUser(f, 'compact')}</div><div class="friend-meta">${f.username ? ('<span dir="ltr" style="font-weight:700;color:var(--primary-500);">@' + UtilsModule.escapeHtml(String(f.username).replace(/^@+/, '')) + '</span> • ') : ''}آيدي: ${f.friendCode}</div></div>
               </div>
               <button type="button" class="mini-chip-btn ${alreadyIn ? '' : 'primary'}" ${alreadyIn ? 'disabled' : ''}>${alreadyIn ? 'داخل الغرفة' : 'دعوة'}</button>`;
             if (!alreadyIn) {
@@ -7816,6 +7940,21 @@
         document.getElementById('editProfileNameInput').value = user.name;
         document.getElementById('profileEmailVal').textContent = user.email;
         document.getElementById('profileFriendCode').textContent = user.friendCode || '—';
+        const _un = String(user.username || '').trim().toLowerCase().replace(/^@+/, '');
+        const _isOwnerUser = String(user.email || '').toLowerCase() === 'heemor14@gmail.com';
+        const _pUnVal = document.getElementById('profileUsernameVal');
+        if (_pUnVal) _pUnVal.textContent = _un ? ('@' + _un) : 'لم يُعيّن';
+        const _unInp = document.getElementById('editProfileUsernameInput');
+        const _unBtn = document.getElementById('saveProfileUsernameBtn');
+        if (_unInp) {
+          _unInp.value = _un;
+          _unInp.disabled = _isOwnerUser;
+          _unInp.title = _isOwnerUser ? 'يوزر المالك ثابت' : '';
+        }
+        if (_unBtn) {
+          _unBtn.disabled = _isOwnerUser;
+          _unBtn.textContent = _isOwnerUser ? 'محجوز ✓' : 'حفظ اليوزر';
+        }
         document.getElementById('statScore').textContent = String(Number(user.score) || 0);
         const localFace = AuthModule.isLocalFaceEnrolled(user.email);
         document.getElementById('statFaceState').textContent = localFace ? 'مفعّل' : 'غير مفعّل';
@@ -7824,6 +7963,27 @@
         }
         document.getElementById('profileFaceIdBtn').textContent = localFace ? 'تعطيل Face ID على هذا الجهاز' : 'تفعيل Face ID على هذا الجهاز';
       }
+
+      // Copy & Save Username
+      document.getElementById('copyUsernameBtn')?.addEventListener('click', () => {
+        const u = AuthModule.getCurrentUser();
+        const un = u && u.username ? String(u.username).trim().toLowerCase().replace(/^@+/, '') : '';
+        if (!un) { UtilsModule.showToast('عيّن يوزر أولاً عشان تنسخه'); return; }
+        UtilsModule.copyText('@' + un, 'تم نسخ اليوزر @' + un);
+      });
+      document.getElementById('saveProfileUsernameBtn')?.addEventListener('click', async () => {
+        const inp = document.getElementById('editProfileUsernameInput');
+        const btn = document.getElementById('saveProfileUsernameBtn');
+        if (!inp || !btn || btn.disabled) return;
+        const origTxt = btn.textContent;
+        btn.disabled = true; btn.textContent = '...';
+        const res = await AuthModule.setUsername(inp.value);
+        btn.disabled = false; btn.textContent = origTxt;
+        if (!res.ok) { UtilsModule.showToast(res.error || 'تعذّر حفظ اليوزر'); return; }
+        renderProfile(res.user);
+        FriendsModule.render();
+        UtilsModule.showToast('تم حفظ اليوزر @' + res.user.username + ' ✓');
+      });
 
       // Edit Profile Name
       document.getElementById('saveProfileNameBtn').addEventListener('click', () => {
@@ -8811,7 +8971,7 @@
       const POCKET_R = 26;
       const COIN_R = 14.5;
       const STRIKER_R = 18.5;
-      const FRICTION = 0.986;
+      const FRICTION = 0.981;
       const RESTITUTION = 0.88;
       const WALL_BOUNCE = 0.78;
       const STOP_EPS = 0.08;
@@ -8828,11 +8988,49 @@
       let simActive = false, simPieces = [], myTurnLocal = false, mySlotLocal = 0;
       let dragging = false, dragCur = null, sliderX = 260;
       let lastLiveShotId = '', lastLivePushAt = 0, remoteAim = null;
-      let lastTurnPotted = { own: 0, queen: false, foul: false };
+      let lastTurnPotted = { own: 0, opp: 0, queen: false, foul: false };
       let queueWatching = false, inQueue = false;
 
       function safeKey(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_'); }
       function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+      function isStrikerBlocked(x, y) {
+        const list = simPieces.length ? simPieces : (state && Array.isArray(state.pieces) ? state.pieces : []);
+        return list.some(p => p && !p.pocketed && p.type !== 'striker' && Math.hypot(x - p.x, y - p.y) < (STRIKER_R + (p.r || COIN_R) + 1.5));
+      }
+
+      function findNearestValidBaselineX(desiredX, y, fallbackX) {
+        const minX = 114, maxX = S - 114;
+        const dx0 = clamp(desiredX, minX, maxX);
+        if (!isStrikerBlocked(dx0, y)) return dx0;
+        for (let d = 2; d <= (maxX - minX); d += 2) {
+          const left = dx0 - d, right = dx0 + d;
+          const okL = left >= minX && !isStrikerBlocked(left, y);
+          const okR = right <= maxX && !isStrikerBlocked(right, y);
+          if (okL && okR) return Math.abs(left - fallbackX) <= Math.abs(right - fallbackX) ? left : right;
+          if (okL) return left;
+          if (okR) return right;
+        }
+        return clamp(fallbackX, minX, maxX);
+      }
+
+      function findCenterReturnSpot(r) {
+        const cx = S / 2, cy = S / 2;
+        const blocked = (tx, ty) => simPieces.some(p => p && !p.pocketed && p.type !== 'striker' && Math.hypot(tx - p.x, ty - p.y) < (r + (p.r || COIN_R) + 1.5));
+        if (!blocked(cx, cy)) return { x: cx, y: cy };
+        for (let rad = r * 2 + 2; rad <= 140; rad += r + 2) {
+          const steps = 16;
+          for (let i = 0; i < steps; i++) {
+            const ang = (Math.PI * 2 * i) / steps;
+            const tx = cx + Math.cos(ang) * rad;
+            const ty = cy + Math.sin(ang) * rad;
+            if (tx - r > PLAY_MIN && tx + r < PLAY_MAX && ty - r > PLAY_MIN && ty + r < PLAY_MAX && !blocked(tx, ty)) {
+              return { x: tx, y: ty };
+            }
+          }
+        }
+        return { x: cx, y: cy };
+      }
 
       function makeInitialPieces() {
         const cx = S / 2, cy = S / 2;
@@ -8876,6 +9074,8 @@
           p2Id: p1.id, p2Name: p1.name, p2Score: 0,
           turn: 1, // 1 = white (p1, bottom), 2 = black (p2, top)
           pieces: makeInitialPieces(),
+          queenOwner: 0,
+          lastEventMsg: '',
           finished: false,
           winnerName: '',
           countdownEndsAt: 0
@@ -9097,7 +9297,8 @@
               SoundFXModule.play('win');
               if (p.type === 'striker') lastTurnPotted.foul = true;
               else if (p.type === 'queen') lastTurnPotted.queen = true;
-              else lastTurnPotted.own += (state && ((state.turn === 1 && p.type === 'white') || (state.turn === 2 && p.type === 'black'))) ? 1 : 0;
+              else if (state && ((state.turn === 1 && p.type === 'white') || (state.turn === 2 && p.type === 'black'))) lastTurnPotted.own += 1;
+              else lastTurnPotted.opp += 1;
               break;
             }
           }
@@ -9150,18 +9351,54 @@
 
       function commitShotResult() {
         if (!state) return;
+        let queenOwner = state.queenOwner || 0;
+        if (lastTurnPotted.queen && !lastTurnPotted.foul && queenOwner === 0) {
+          queenOwner = state.turn;
+        }
+        let eventMsg = '';
+        // Foul: striker pocketed -> deduct 1 point & return 1 of current player's coins to center
+        if (lastTurnPotted.foul) {
+          const myColor = state.turn === 1 ? 'white' : 'black';
+          const pottedCoin = simPieces.find(p => p && p.type === myColor && p.pocketed);
+          if (pottedCoin) {
+            const spot = findCenterReturnSpot(pottedCoin.r || COIN_R);
+            pottedCoin.pocketed = false;
+            pottedCoin.x = spot.x;
+            pottedCoin.y = spot.y;
+            pottedCoin.vx = 0;
+            pottedCoin.vy = 0;
+            eventMsg = 'خطأ! دخل السترايكر — انخصمت نقطة ورجعت كورة في النص';
+          } else {
+            eventMsg = 'خطأ! دخل السترايكر — انتقل الدور للخصم';
+          }
+          // If queen was pocketed on a foul shot, return it to center too
+          if (lastTurnPotted.queen) {
+            const q = simPieces.find(p => p && p.type === 'queen' && p.pocketed);
+            if (q) {
+              const qSpot = findCenterReturnSpot(q.r || COIN_R);
+              q.pocketed = false; q.x = qSpot.x; q.y = qSpot.y; q.vx = 0; q.vy = 0;
+              queenOwner = 0;
+            }
+          }
+        } else if (lastTurnPotted.own > 0 || lastTurnPotted.queen) {
+          eventMsg = 'ممتاز! أدخلت كورتك — دور إضافي لك';
+        } else if (lastTurnPotted.opp > 0) {
+          eventMsg = 'دخلت كورة الخصم — نقطة له وانتقل الدور';
+        }
+
         const whiteLeft = simPieces.filter(p => p && p.type === 'white' && !p.pocketed).length;
         const blackLeft = simPieces.filter(p => p && p.type === 'black' && !p.pocketed).length;
-        const p1Score = 9 - whiteLeft + (simPieces.some(p => p && p.type === 'queen' && p.pocketed) && state.turn === 1 && lastTurnPotted.queen ? 3 : 0);
-        const p2Score = 9 - blackLeft + (simPieces.some(p => p && p.type === 'queen' && p.pocketed) && state.turn === 2 && lastTurnPotted.queen ? 3 : 0);
+        const p1Score = Math.max(0, (9 - whiteLeft) + (queenOwner === 1 ? 3 : 0));
+        const p2Score = Math.max(0, (9 - blackLeft) + (queenOwner === 2 ? 3 : 0));
         const keepTurn = !lastTurnPotted.foul && (lastTurnPotted.own > 0 || lastTurnPotted.queen);
         const nextTurn = keepTurn ? state.turn : (state.turn === 1 ? 2 : 1);
         const striker = simPieces.find(p => p && p.type === 'striker');
         if (striker) {
           striker.pocketed = false;
           striker.vx = 0; striker.vy = 0;
-          striker.x = S / 2;
-          striker.y = nextTurn === 1 ? (PLAY_MAX - 62) : (PLAY_MIN + 62);
+          const baseY = nextTurn === 1 ? (PLAY_MAX - 62) : (PLAY_MIN + 62);
+          striker.y = baseY;
+          striker.x = findNearestValidBaselineX(S / 2, baseY, S / 2);
         }
         const finished = whiteLeft === 0 || blackLeft === 0;
         const winnerName = whiteLeft === 0 ? state.p1Name : (blackLeft === 0 ? state.p2Name : '');
@@ -9169,9 +9406,11 @@
         RoomsModule.updateRoomState(rm => {
           if (!rm.carromState || rm.carromState.roundId !== state.roundId) return;
           rm.carromState.pieces = simPieces.map(p => ({ id: p.id, type: p.type, x: Number(p.x.toFixed(1)), y: Number(p.y.toFixed(1)), vx: 0, vy: 0, r: p.r, pocketed: !!p.pocketed }));
-          rm.carromState.p1Score = Math.max(rm.carromState.p1Score || 0, p1Score);
-          rm.carromState.p2Score = Math.max(rm.carromState.p2Score || 0, p2Score);
+          rm.carromState.queenOwner = queenOwner;
+          rm.carromState.p1Score = p1Score;
+          rm.carromState.p2Score = p2Score;
           rm.carromState.turn = nextTurn;
+          rm.carromState.lastEventMsg = eventMsg;
           rm.carromState.shotSeq = (rm.carromState.shotSeq || 0) + 1;
           rm.carromState.livePos = null;
           if (finished) {
@@ -9199,9 +9438,9 @@
         document.getElementById('carromP1Box').classList.toggle('active-turn', state.turn === 1 && !state.finished);
         document.getElementById('carromP2Box').classList.toggle('active-turn', state.turn === 2 && !state.finished);
         document.getElementById('carromTurnText').textContent = state.finished ? 'انتهت' : (myTurnLocal ? 'دورك!' : ('دور ' + (state.turn === 1 ? state.p1Name : state.p2Name)));
-        document.getElementById('carromStatusPill').textContent = myTurnLocal
-          ? 'اسحب للخلف على السترايكر للتسديد • حرّك الشريط لتعديل المكان'
-          : 'شاهد تسديدة الخصم مباشرة...';
+        document.getElementById('carromStatusPill').textContent = state.lastEventMsg
+          ? state.lastEventMsg
+          : (myTurnLocal ? 'اسحب للخلف على السترايكر للتسديد • حرّك الشريط لتعديل المكان' : 'شاهد تسديدة الخصم مباشرة...');
 
         const key = state.roundId + '|' + (state.shotSeq || 0);
         if (!simActive && key !== lastBoardKey) {
@@ -9211,6 +9450,7 @@
           const striker = simPieces.find(p => p && p.type === 'striker');
           if (striker) {
             striker.y = state.turn === 1 ? (PLAY_MAX - 62) : (PLAY_MIN + 62);
+            striker.x = findNearestValidBaselineX(striker.x, striker.y, S / 2);
             sliderX = striker.x;
             const sl = document.getElementById('carromPosSlider');
             if (sl) {
@@ -9333,7 +9573,7 @@
       function launchShot(vx, vy, fromRemote) {
         const striker = simPieces.find(p => p && p.type === 'striker');
         if (!striker || simActive) return;
-        lastTurnPotted = { own: 0, queen: false, foul: false };
+        lastTurnPotted = { own: 0, opp: 0, queen: false, foul: false };
         striker.vx = vx; striker.vy = vy;
         SoundFXModule.play('go');
         runSimLoop(!fromRemote);
@@ -9424,7 +9664,9 @@
             if (mySlotLocal === 2) pct = 1 - pct;
             const striker = simPieces.find(p => p && p.type === 'striker');
             if (striker) {
-              striker.x = clamp(114 + pct * (S - 228), 114, S - 114);
+              const desiredX = clamp(114 + pct * (S - 228), 114, S - 114);
+              striker.x = findNearestValidBaselineX(desiredX, striker.y, striker.x);
+              sliderX = striker.x;
               renderBoard();
               pushLivePos(striker.x, striker.y, null, false);
             }
@@ -9436,6 +9678,10 @@
           const pt = canvasPt(e);
           const striker = simPieces.find(p => p && p.type === 'striker');
           if (striker && Math.hypot(pt.x - striker.x, pt.y - striker.y) < STRIKER_R + 28) {
+            if (isStrikerBlocked(striker.x, striker.y)) {
+              UtilsModule.showToast('حرّك السترايكر بعيداً عن القطع الأخرى أولاً');
+              return;
+            }
             dragging = true; dragCur = pt;
             if (e.cancelable) e.preventDefault();
           }
@@ -9457,7 +9703,7 @@
           const dist = Math.hypot(dx, dy);
           dragCur = null;
           if (dist < 12) { pushLivePos(striker.x, striker.y, null, true); renderBoard(); return; }
-          const speed = Math.min(dist, 120) * 0.24;
+          const speed = Math.min(dist, 120) * 0.145;
           const vx = (dx / dist) * speed, vy = (dy / dist) * speed;
           const room = RoomsModule.getRoom(), self = RoomsModule.getSelf();
           if (room && self && state) {
