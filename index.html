@@ -1861,6 +1861,49 @@
     body.dark-theme .card.ct_royal { background: linear-gradient(150deg, #1e1b4b 0%, #3b0764 55%, #500724 100%) !important; border: 2px solid #facc15 !important; }
     .gp-theme-swatch { width: 100%; height: 100%; border-radius: 7px; border: 1px solid rgba(255,255,255,0.3); }
 
+
+    /* === Progressive Staggered Page Transition (Unblur + Fade + Rise) === */
+    @keyframes tabRevealBlur {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(12px) scale(0.985);
+      }
+      55% {
+        opacity: 0.92;
+        filter: blur(2.5px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes topbarTitleSweep {
+      0% {
+        opacity: 0.15;
+        filter: blur(6px);
+        transform: translateX(8px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateX(0);
+      }
+    }
+    .tab-reveal-item {
+      animation: tabRevealBlur 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+      will-change: opacity, transform, filter;
+    }
+    .topbar-text-sweep {
+      animation: topbarTitleSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-reveal-item, .topbar-text-sweep {
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2661,7 +2704,7 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4.2L12 5l-3 7.2L4.5 8 3 18zm1 2h16a1 1 0 0 0 0-2H4a1 1 0 0 0 0 2z"/></svg>
               </div>
               <div>
-                <div class="gp-entry-title">باس المستوى والمزايا (Game Pass)</div>
+                <div class="gp-entry-title">باس المستوى والمزايا</div>
                 <div class="gp-entry-sub">إطارات الصورة، ألوان الاسم، الألقاب وخلفيات البطاقة</div>
               </div>
             </div>
@@ -3041,13 +3084,13 @@
   </div>
 
   <!-- نافذة باس المستوى والمزايا (Game Pass) -->
-  <div class="modal-backdrop" id="gamePassModal">
-    <div class="modal-card" style="max-width:440px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <div class="modal-title" style="margin:0;">باس المستوى والمزايا</div>
+  <div class="mini-modal-backdrop" id="gamePassModal" style="z-index:1200;">
+    <div class="mini-modal-sheet" style="max-width:460px;max-height:84vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <h3 class="sheet-title" style="margin:0;">باس المستوى والمزايا</h3>
         <span id="gpModalLevelBadge"></span>
       </div>
-      <div class="modal-sub" id="gpModalSub" style="margin-bottom:10px;">كل ما ارتفع مستواك تفتح مزايا جديدة وتقدر تجهّزها أو تشيلها بأي وقت.</div>
+      <p class="sheet-sub" id="gpModalSub" style="margin-bottom:10px;">كل ما ارتفع مستواك تفتح مزايا جديدة وتقدر تجهّزها أو تشيلها بأي وقت.</p>
       <div class="gp-tabs" id="gpTabs">
         <button type="button" class="gp-tab active" data-cat="all">الكل</button>
         <button type="button" class="gp-tab" data-cat="frame">الإطارات</button>
@@ -4109,6 +4152,29 @@
         pathEl.setAttribute('d', d);
       }
 
+      function animateTabReveal(viewEl) {
+        if (!viewEl) return;
+        const targets = Array.from(viewEl.querySelectorAll(
+          ':scope > .section-heading, :scope > .most-played-section, :scope > .card, :scope > .games-square-grid > .game-square-card, :scope > .card .profile-header-box, :scope > .card .profile-stat-row, :scope > .card .xp-box, :scope > .card .gp-entry-btn, :scope > .card .friend-row'
+        )).filter(el => el.offsetParent !== null);
+        // Clean up any previous animation state
+        viewEl.querySelectorAll('.tab-reveal-item').forEach(el => {
+          el.classList.remove('tab-reveal-item');
+          el.style.removeProperty('--reveal-delay');
+        });
+        // Force reflow so switching back to the same tab restarts smoothly
+        void viewEl.offsetWidth;
+        targets.forEach((el, idx) => {
+          const delay = Math.min(idx * 48, 380);
+          el.style.setProperty('--reveal-delay', delay + 'ms');
+          el.classList.add('tab-reveal-item');
+          el.addEventListener('animationend', () => {
+            el.classList.remove('tab-reveal-item');
+            el.style.removeProperty('--reveal-delay');
+          }, { once: true });
+        });
+      }
+
       function switchTab(tabId) {
         const views = { games: 'tabGamesView', friends: 'tabFriendsView', rooms: 'tabRoomsView', chat: 'tabChatView', profile: 'tabProfileView' };
         Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('hidden-view', k !== tabId));
@@ -4118,12 +4184,21 @@
           if (active) requestAnimationFrame(() => updateWave(btn));
         });
         if (TITLES[tabId]) {
-          document.getElementById('topbarTitle').textContent = TITLES[tabId][0];
-          document.getElementById('topbarSub').textContent = TITLES[tabId][1];
+          const tEl = document.getElementById('topbarTitle');
+          const sEl = document.getElementById('topbarSub');
+          tEl.textContent = TITLES[tabId][0];
+          sEl.textContent = TITLES[tabId][1];
+          [tEl, sEl].forEach(el => {
+            el.classList.remove('topbar-text-sweep');
+            void el.offsetWidth;
+            el.classList.add('topbar-text-sweep');
+          });
         }
         if (tabId === 'friends') FriendsModule.render();
         if (tabId === 'chat') DirectChatModule.renderFriendsList();
         if (tabId === 'rooms') { RoomsModule.renderLobbyFriendsRooms(); DrawGameModule.resizeCanvas(); }
+        const activeView = document.getElementById(views[tabId]);
+        requestAnimationFrame(() => animateTabReveal(activeView));
       }
 
       function init() {
@@ -4361,7 +4436,7 @@
             applyToProfileDOM(updated || curFresh);
             if (typeof FriendsModule !== 'undefined' && FriendsModule.render) FriendsModule.render();
             if (typeof DirectChatModule !== 'undefined' && DirectChatModule.renderFriendsList) DirectChatModule.renderFriendsList();
-            if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderLeaderboard) StatsProgressModule.renderLeaderboard();
+            if (window.StatsProgressModule && window.StatsProgressModule.renderLeaderboard) window.StatsProgressModule.renderLeaderboard();
             renderModal();
           });
         });
@@ -4387,7 +4462,7 @@
           if (updated) applyToProfileDOM(updated);
           if (typeof FriendsModule !== 'undefined' && FriendsModule.render) FriendsModule.render();
           if (typeof DirectChatModule !== 'undefined' && DirectChatModule.renderFriendsList) DirectChatModule.renderFriendsList();
-          if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderLeaderboard) StatsProgressModule.renderLeaderboard();
+          if (window.StatsProgressModule && window.StatsProgressModule.renderLeaderboard) window.StatsProgressModule.renderLeaderboard();
           renderModal();
           UtilsModule.showToast('تمت إزالة جميع المزايا');
         });
@@ -5259,7 +5334,7 @@
           p.score += pts;
           if (selfPlayer && p.id === selfPlayer.id) {
             const newTotal = AuthModule.addUserScore(selfPlayer.id, pts);
-            document.getElementById('statScore').textContent = String(newTotal); if (typeof StatsProgressModule !== 'undefined') StatsProgressModule.renderProfileExtras();
+            document.getElementById('statScore').textContent = String(newTotal); if (window.StatsProgressModule) window.StatsProgressModule.renderProfileExtras();
           }
           persistCurrentRoom();
           renderPlayers();
@@ -6765,8 +6840,8 @@
         document.getElementById('statScore').textContent = String(Number(user.score) || 0);
         const localFace = AuthModule.isLocalFaceEnrolled(user.email);
         document.getElementById('statFaceState').textContent = localFace ? 'مفعّل' : 'غير مفعّل';
-        if (typeof StatsProgressModule !== 'undefined' && StatsProgressModule.renderProfileExtras) {
-          StatsProgressModule.renderProfileExtras();
+        if (window.StatsProgressModule && window.StatsProgressModule.renderProfileExtras) {
+          window.StatsProgressModule.renderProfileExtras();
         }
         document.getElementById('profileFaceIdBtn').textContent = localFace ? 'تعطيل Face ID على هذا الجهاز' : 'تفعيل Face ID على هذا الجهاز';
       }
@@ -7199,7 +7274,9 @@
           box.appendChild(row);
         });
       }
-      return { init: renderProfileExtras, unlockBadge, recordMatch, renderProfileExtras, renderLeaderboard };
+      const api = { init: renderProfileExtras, unlockBadge, recordMatch, renderProfileExtras, renderLeaderboard };
+      window.StatsProgressModule = api;
+      return api;
     })();
 
     const RoomReactionsModule = (function () {
