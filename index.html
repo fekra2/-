@@ -10576,11 +10576,18 @@
 
       let state = null;
       let botTimer = null;
+      let trickTimer = null;
       let selectedBotCount = 3;
       let friendPosition = 'partner'; // 'partner' (seat 2) | 'opponent' (seat 1)
       let matchStarted = false;
       let voiceEnabled = true;
       let showSuitPicker = false;
+      let liveRef = null;
+      let liveCb = null;
+      let liveCode = '';
+      let lastAppliedVer = -1;
+      let lastAppliedRound = '';
+      let lastVoiceEventId = '';
 
       // === أصوات البلوت العربية (نطق صوتي + مؤثرات ورق حقيقية) ===
       let bAudioCtx = null;
@@ -10633,6 +10640,177 @@
           }
         } catch (e) {}
       }
+      function setVoiceEvent(phrase, tone, isDeal) {
+        if (!state) return;
+        state.lastVoice = {
+          id: 'v_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          phrase: phrase || '',
+          tone: tone || 'pass',
+          deal: !!isDeal
+        };
+        lastVoiceEventId = state.lastVoice.id;
+        if (isDeal) playDealBurst();
+        if (phrase) speakBaloot(phrase, tone);
+      }
+
+      // === أدوات تطبيع حالة Firebase (تمنع التعليق عند تحوّل المصفوفات الفارغة) ===
+      function toArr(val, len, fill) {
+        const out = [];
+        if (Array.isArray(val)) {
+          for (let i = 0; i < (len || val.length); i++) out.push(val[i] !== undefined ? val[i] : fill);
+        } else if (val && typeof val === 'object') {
+          const keys = Object.keys(val);
+          const n = len || (keys.length ? Math.max(...keys.map(k => Number(k) + 1).filter(x => !isNaN(x))) : 0);
+          for (let i = 0; i < n; i++) out.push(val[i] !== undefined ? val[i] : fill);
+        } else if (len) {
+          for (let i = 0; i < len; i++) out.push(typeof fill === 'function' ? fill(i) : fill);
+        }
+        return out;
+      }
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const s = Object.assign({}, raw);
+        s.hands = [0, 1, 2, 3].map(i => toArr(raw.hands && raw.hands[i]).filter(Boolean));
+        s.projects = [0, 1, 2, 3].map(i => toArr(raw.projects && raw.projects[i]).filter(Boolean));
+        s.declaredProjects = [0, 1, 2, 3].map(i => (raw.declaredProjects && raw.declaredProjects[i]) || null);
+        s.bidsText = [0, 1, 2, 3].map(i => (raw.bidsText && typeof raw.bidsText[i] === 'string') ? raw.bidsText[i] : '');
+        s.trick = toArr(raw.trick).filter(Boolean);
+        s.deck = toArr(raw.deck).filter(Boolean);
+        s.seats = [0, 1, 2, 3].map(i => (raw.seats && raw.seats[i]) || { id: 'bot_' + i, name: BOT_NAMES[i] || ('بوت ' + (i + 1)), isBot: true });
+        s.ver = Number(raw.ver) || 0;
+        s.roundNum = Number(raw.roundNum) || 1;
+        s.dealer = Number(raw.dealer) || 0;
+        s.turn = Number(raw.turn) || 0;
+        s.bidRound = Number(raw.bidRound) || 1;
+        s.passCount = Number(raw.passCount) || 0;
+        s.buyerSeat = typeof raw.buyerSeat === 'number' ? raw.buyerSeat : -1;
+        s.multiplier = Number(raw.multiplier) || 1;
+        s.trickCount = Number(raw.trickCount) || 0;
+        s.abnatUs = Number(raw.abnatUs) || 0;
+        s.abnatThem = Number(raw.abnatThem) || 0;
+        s.tricksUs = Number(raw.tricksUs) || 0;
+        s.tricksThem = Number(raw.tricksThem) || 0;
+        s.balootOwnerTeam = typeof raw.balootOwnerTeam === 'number' ? raw.balootOwnerTeam : -1;
+        s.balootOwnerSeat = typeof raw.balootOwnerSeat === 'number' ? raw.balootOwnerSeat : -1;
+        s.balootFirstPlayed = !!raw.balootFirstPlayed;
+        s.balootAnnounced = !!raw.balootAnnounced;
+        s.scoreUs = Number(raw.scoreUs) || 0;
+        s.scoreThem = Number(raw.scoreThem) || 0;
+        s.gameType = raw.gameType || '';
+        s.trumpSuit = raw.trumpSuit || '';
+        s.lastSummary = raw.lastSummary || '';
+        s.statusMsg = raw.statusMsg || '';
+        return s;
+      }
+
+      function mySeatIndex() {
+        if (!state || !state.seats) return 0;
+        const me = AuthModule.getCurrentUser();
+        const myId = me ? me.email : '';
+        if (myId) {
+          const idx = state.seats.findIndex(s => s && s.id === myId);
+          if (idx >= 0) return idx;
+        }
+        return 0;
+      }
+      function relPos(absSeat, mySeat) {
+        return (absSeat - mySeat + 4) % 4;
+      }
+      function canControlSetup() {
+        const rm = RoomsModule.getRoom();
+        return !rm || RoomsModule.isHost();
+      }
+
+      function detachLiveWatch() {
+        if (liveRef && liveCb) {
+          try { liveRef.off('value', liveCb); } catch (e) {}
+        }
+        liveRef = null; liveCb = null; liveCode = '';
+      }
+      function applyRemotePacket(pkt) {
+        if (!pkt || typeof pkt !== 'object') return;
+        const isHost = canControlSetup();
+        if (!isHost) {
+          if (typeof pkt.botCount === 'number') selectedBotCount = Math.max(0, Math.min(3, pkt.botCount));
+          if (pkt.friendPosition === 'opponent' || pkt.friendPosition === 'partner') friendPosition = pkt.friendPosition;
+          if (typeof pkt.matchStarted === 'boolean') matchStarted = pkt.matchStarted;
+        }
+        if (pkt.state) {
+          const incoming = normalizeState(pkt.state);
+          if (!incoming) return;
+          const isNewRound = incoming.roundId && incoming.roundId !== lastAppliedRound;
+          const isNewer = isNewRound || incoming.ver > lastAppliedVer || !state;
+          if (isNewer) {
+            lastAppliedRound = incoming.roundId || '';
+            lastAppliedVer = incoming.ver || 0;
+            state = incoming;
+            if (state.lastVoice && state.lastVoice.id && state.lastVoice.id !== lastVoiceEventId) {
+              lastVoiceEventId = state.lastVoice.id;
+              if (state.lastVoice.deal) playDealBurst();
+              if (state.lastVoice.phrase) speakBaloot(state.lastVoice.phrase, state.lastVoice.tone);
+            }
+            if (pkt.fromId) {
+              const me = AuthModule.getCurrentUser();
+              if (!me || pkt.fromId !== me.email) playCardFoley();
+            }
+            // إذا كان هناك أكلة كاملة (4 أوراق) عند المضيف لأي سبب، نظفها بأمان لمنع التعليق
+            if (canControlSetup() && state.phase === 'play' && state.trick.length === 4) {
+              scheduleTrickResolve(state.roundId);
+            }
+            renderUI();
+            if (matchStarted && canControlSetup()) maybeRunBot();
+          }
+        } else {
+          renderUI();
+        }
+      }
+      function ensureLiveWatch(code) {
+        if (!code || code === liveCode) return;
+        if (!window.FirebaseSyncModule || !window.FirebaseSyncModule.getDbRef) return;
+        detachLiveWatch();
+        const ref = window.FirebaseSyncModule.getDbRef('balootLive/' + code);
+        if (!ref) return;
+        liveCode = code;
+        liveRef = ref;
+        liveCb = (snap) => {
+          const pkt = snap.val();
+          if (!pkt) return;
+          applyRemotePacket(pkt);
+        };
+        try { ref.on('value', liveCb); } catch (e) {}
+      }
+      function pushLiveState(alsoPersistRoom) {
+        const rm = RoomsModule.getRoom();
+        if (!rm || !rm.code) return;
+        const me = AuthModule.getCurrentUser();
+        const pkt = {
+          fromId: me ? me.email : '',
+          updatedAt: Date.now(),
+          botCount: selectedBotCount,
+          friendPosition,
+          matchStarted,
+          roundId: state ? state.roundId : '',
+          ver: state ? state.ver : 0,
+          state: state || null
+        };
+        try {
+          if (window.FirebaseSyncModule && window.FirebaseSyncModule.getDbRef) {
+            const ref = window.FirebaseSyncModule.getDbRef('balootLive/' + rm.code);
+            if (ref) ref.set(pkt).catch(() => {});
+          }
+        } catch (e) {}
+        if (alsoPersistRoom) {
+          RoomsModule.updateRoomState(r => {
+            r.balootConfig = { botCount: selectedBotCount, friendPosition, matchStarted };
+            if (state) r.balootState = state;
+          });
+        }
+      }
+      function persistConfig() {
+        const rm = RoomsModule.getRoom();
+        if (!rm || !RoomsModule.isHost()) return;
+        pushLiveState(true);
+      }
 
       function loadAiProfile() {
         const p = UtilsModule.readStorage(AI_KEY, { wins: 0, losses: 0, rating: 100 });
@@ -10660,7 +10838,6 @@
         }
         return d;
       }
-
       function cardRankStrength(card, gameType, trumpSuit) {
         if (gameType === 'hokum' && card.s === trumpSuit) return 100 + HOKUM_ORDER[card.r];
         return SUN_ORDER[card.r];
@@ -10688,7 +10865,6 @@
         }
         return best.seat;
       }
-
       function sortHand(hand, gameType, trumpSuit) {
         return (hand || []).slice().sort((a, b) => {
           if (a.s !== b.s) {
@@ -10701,7 +10877,6 @@
           return cardRankStrength(b, gameType, trumpSuit) - cardRankStrength(a, gameType, trumpSuit);
         });
       }
-
       function detectProjects(hand, gameType, trumpSuit) {
         const res = [];
         const bySuit = { s: [], h: [], d: [], c: [] };
@@ -10735,12 +10910,10 @@
           hand.some(c => c.s === trumpSuit && c.r === 'Q');
         return { projects: res, hasBaloot };
       }
-
       function bestProject(list) {
         if (!list || !list.length) return null;
         return list.slice().sort((a, b) => (b.rank - a.rank) || (b.hi - a.hi))[0];
       }
-
       function getLegalCards(hand, trick, gameType, trumpSuit, seat) {
         if (!trick || !trick.length) return hand.slice();
         const ledSuit = trick[0].card.s;
@@ -10769,7 +10942,6 @@
         }
         return hand.slice();
       }
-
       function buildSeats(players, botCount) {
         const list = Array.isArray(players) ? players.filter(Boolean) : [];
         const me = AuthModule.getCurrentUser();
@@ -10778,10 +10950,7 @@
         const bCount = Math.max(0, Math.min(3, typeof botCount === 'number' ? botCount : selectedBotCount));
         const maxOtherHumans = Math.max(0, 3 - bCount);
         const order = friendPosition === 'opponent' ? [1, 3, 2] : [2, 1, 3];
-        const seats = [
-          { id: myP.id, name: myP.name || 'أنت', isBot: false },
-          null, null, null
-        ];
+        const seats = [{ id: myP.id, name: myP.name || 'أنت', isBot: false }, null, null, null];
         for (let i = 0; i < order.length; i++) {
           const seatIdx = order[i];
           if (i < maxOtherHumans && others[i]) {
@@ -10792,7 +10961,6 @@
         }
         return seats;
       }
-
       function createRound(prevState, players, botCount) {
         const dealer = prevState ? ((prevState.dealer + 1) % 4) : 0;
         const deck = makeDeck();
@@ -10802,8 +10970,10 @@
         }
         const floorCard = deck.pop();
         const seats = prevState && prevState.seats ? prevState.seats : buildSeats(players, botCount);
+        const newRoundId = 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         return {
-          roundId: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          roundId: newRoundId,
+          ver: 1,
           roundNum: prevState ? ((prevState.roundNum || 1) + 1) : 1,
           phase: 'bidding',
           bidRound: 1,
@@ -10835,10 +11005,10 @@
           scoreUs: prevState ? (prevState.scoreUs || 0) : 0,
           scoreThem: prevState ? (prevState.scoreThem || 0) : 0,
           lastSummary: '',
-          statusMsg: 'دور المزايدة والشراء...'
+          lastVoice: null,
+          statusMsg: 'دور ' + (seats[(dealer + 1) % 4].name) + ' في المزايدة'
         };
       }
-
       function createState(players, botCount) {
         return createRound(null, players, botCount);
       }
@@ -10856,17 +11026,20 @@
         }
         return sc;
       }
-
       function completeDeal(buyerSeat, gameType, trumpSuit) {
         state.buyerSeat = buyerSeat;
         state.gameType = gameType;
         state.trumpSuit = gameType === 'hokum' ? trumpSuit : '';
-        state.hands[buyerSeat].push(state.floorCard);
+        if (state.floorCard) state.hands[buyerSeat].push(state.floorCard);
         for (let i = 0; i < 2; i++) if (state.deck.length) state.hands[buyerSeat].push(state.deck.pop());
         for (let s = 0; s < 4; s++) {
           if (s === buyerSeat) continue;
           for (let i = 0; i < 3; i++) if (state.deck.length) state.hands[s].push(state.deck.pop());
         }
+        state.balootOwnerTeam = -1;
+        state.balootOwnerSeat = -1;
+        state.balootFirstPlayed = false;
+        state.balootAnnounced = false;
         for (let s = 0; s < 4; s++) {
           state.hands[s] = sortHand(state.hands[s], gameType, state.trumpSuit);
           const det = detectProjects(state.hands[s], gameType, state.trumpSuit);
@@ -10887,19 +11060,16 @@
         if (!state || state.phase !== 'bidding' || state.turn !== seat) return;
         if (action === 'sun') {
           state.bidsText[seat] = 'صن';
-          speakBaloot('صن', 'sun');
           completeDeal(seat, 'sun', '');
-          playDealBurst();
+          setVoiceEvent('صن', 'sun', true);
         } else if (action === 'hokum') {
           const st = state.bidRound === 1 ? state.floorCard.s : (suitChoice || SUITS.find(x => x !== state.floorCard.s));
           state.bidsText[seat] = 'حكم ' + SUIT_SYM[st];
-          speakBaloot('حكم ' + SUIT_NAME[st], 'hokum');
           completeDeal(seat, 'hokum', st);
-          playDealBurst();
+          setVoiceEvent('حكم ' + SUIT_NAME[st], 'hokum', true);
         } else {
           const passWord = state.bidRound === 1 ? 'بس' : 'ولا';
           state.bidsText[seat] = '';
-          speakBaloot(passWord, 'pass');
           state.passCount++;
           if (state.passCount >= 4) {
             if (state.bidRound === 1) {
@@ -10907,51 +11077,52 @@
               state.turn = (state.dealer + 1) % 4;
               state.bidsText = ['', '', '', ''];
               state.statusMsg = 'الدورة الثانية (ثاني) — حكم ثاني بلون آخر أو صن أو ولا';
-              setTimeout(() => speakBaloot('ثاني', 'pass'), 450);
+              setVoiceEvent('ثاني', 'pass', false);
             } else {
               UtilsModule.showToast('الكل مرّر — إعادة توزيع الورق');
-              speakBaloot('ورق', 'pass');
-              playDealBurst();
               state = createRound(state, null, selectedBotCount);
               state.statusMsg = 'تمت إعادة التوزيع (ورق) — ابدأ المزايدة';
+              setVoiceEvent('ورق', 'pass', true);
             }
           } else {
             state.turn = (seat + 1) % 4;
             state.statusMsg = 'دور ' + state.seats[state.turn].name + ' في المزايدة';
+            setVoiceEvent(passWord, 'pass', false);
           }
         }
-        syncAndRender();
+        syncAndRender(true);
       }
 
       function applyDouble(seat, level) {
         if (!state || state.phase !== 'play' || state.trickCount > 0 || state.trick.length > 0) return;
-        if (level === 2 && state.multiplier < 2) { state.multiplier = 2; state.bidsText[seat] = 'دبل ×2'; speakBaloot('دبل', 'hokum'); }
-        else if (level === 3 && state.gameType === 'hokum' && state.multiplier === 2) { state.multiplier = 3; state.bidsText[seat] = 'ثري ×3'; speakBaloot('ثري', 'hokum'); }
-        else if (level === 4 && state.gameType === 'hokum' && state.multiplier === 3) { state.multiplier = 4; state.bidsText[seat] = 'فور ×4'; speakBaloot('فور', 'hokum'); }
+        if (level === 2 && state.multiplier < 2) { state.multiplier = 2; state.bidsText[seat] = 'دبل ×2'; setVoiceEvent('دبل', 'hokum', false); }
+        else if (level === 3 && state.gameType === 'hokum' && state.multiplier === 2) { state.multiplier = 3; state.bidsText[seat] = 'ثري ×3'; setVoiceEvent('ثري', 'hokum', false); }
+        else if (level === 4 && state.gameType === 'hokum' && state.multiplier === 3) { state.multiplier = 4; state.bidsText[seat] = 'فور ×4'; setVoiceEvent('فور', 'hokum', false); }
         SoundFXModule.play('tap');
-        syncAndRender();
+        syncAndRender(true);
       }
 
       function declareMyProject(preferredType) {
         if (!state || state.phase !== 'play' || state.trickCount > 0) return;
-        const list = state.projects[0] || [];
+        const mySeat = mySeatIndex();
+        const list = state.projects[mySeat] || [];
         const pick = preferredType ? list.find(p => p.type === preferredType) : bestProject(list);
         if (!pick) { UtilsModule.showToast('ما عندك مشروع ' + (preferredType || '') + ' في يدك حالياً'); return; }
-        state.declaredProjects[0] = pick;
-        state.bidsText[0] = pick.type + '!';
+        state.declaredProjects[mySeat] = pick;
+        state.bidsText[mySeat] = pick.type + '!';
         const voiceMap = { '50': 'خمسين', '100': 'مية', '400': 'أربعمية', 'سرا': 'سرا' };
-        speakBaloot(voiceMap[pick.type] || pick.type, 'win');
+        setVoiceEvent(voiceMap[pick.type] || pick.type, 'win', false);
         UtilsModule.showToast('أعلنت مشروع: ' + pick.type + ' (+' + pick.pts + ')');
-        syncAndRender();
+        syncAndRender(true);
       }
 
       function canClaimSawa(seat) {
         if (!state || state.phase !== 'play' || state.turn !== seat || state.trick.length > 0) return false;
         const myHand = state.hands[seat] || [];
         if (!myHand.length || myHand.length > 5) return false;
-        const others = [0, 1, 2, 3].filter(s => s !== seat).flatMap(s => state.hands[s] || []);
-        // True Sawa: every card in my hand beats all remaining opponent cards of the same suit (and no enemy trumps if non-trump)
-        const enemyTrumps = state.gameType === 'hokum' ? [1, 3].flatMap(s => state.hands[s] || []).filter(c => c.s === state.trumpSuit) : [];
+        const enemySeats = [0, 1, 2, 3].filter(s => (s % 2) !== (seat % 2));
+        const others = enemySeats.flatMap(s => state.hands[s] || []);
+        const enemyTrumps = state.gameType === 'hokum' ? others.filter(c => c.s === state.trumpSuit) : [];
         return myHand.every(c => {
           const isTrump = state.gameType === 'hokum' && c.s === state.trumpSuit;
           if (!isTrump && enemyTrumps.length) return false;
@@ -10962,31 +11133,51 @@
       }
 
       function claimSawa() {
-        if (!state || state.phase !== 'play' || state.turn !== 0) return;
-        if (!canClaimSawa(0)) {
+        const mySeat = mySeatIndex();
+        if (!state || state.phase !== 'play' || state.turn !== mySeat) return;
+        if (!canClaimSawa(mySeat)) {
           SoundFXModule.play('wrong');
           UtilsModule.showToast('ما تقدر تسوي سوا الحين — باقي أوراق أقوى عند الخصم');
           return;
         }
-        // Award all remaining cards + ground (+10) to our team and finish round immediately
-        let remPts = 10; // الأرض
+        let remPts = 10;
         for (let s = 0; s < 4; s++) {
           for (const c of (state.hands[s] || [])) remPts += cardPoints(c, state.gameType, state.trumpSuit);
           state.hands[s] = [];
         }
         const remTricks = 8 - state.trickCount;
-        state.abnatUs += remPts;
-        state.tricksUs += remTricks;
+        if (mySeat % 2 === 0) { state.abnatUs += remPts; state.tricksUs += remTricks; }
+        else { state.abnatThem += remPts; state.tricksThem += remTricks; }
         state.trick = [];
         state.trickCount = 8;
-        state.bidsText[0] = 'سوا!';
-        speakBaloot('سوا!', 'win');
+        state.bidsText[mySeat] = 'سوا!';
+        setVoiceEvent('سوا!', 'win', false);
         UtilsModule.showToast('سوا! ربحت جميع الأكلات المتبقية');
         finishRound();
       }
 
+      function scheduleTrickResolve(guardRoundId) {
+        clearTimeout(trickTimer);
+        if (!state || state.phase !== 'play' || state.trick.length < 4) return;
+        const winSeat = trickWinner(state.trick, state.gameType, state.trumpSuit);
+        let pts = 0;
+        for (const t of state.trick) pts += cardPoints(t.card, state.gameType, state.trumpSuit);
+        const isLast = state.trickCount === 7;
+        if (isLast) pts += 10;
+        trickTimer = setTimeout(() => {
+          if (!state || state.phase !== 'play' || state.roundId !== guardRoundId || state.trick.length < 4) return;
+          if (winSeat % 2 === 0) { state.abnatUs += pts; state.tricksUs++; }
+          else { state.abnatThem += pts; state.tricksThem++; }
+          state.trick = [];
+          state.trickCount++;
+          state.turn = winSeat;
+          if (state.trickCount >= 8) finishRound();
+          else syncAndRender(true);
+        }, 720);
+      }
+
       function playCard(seat, cardId) {
-        if (!state || state.phase !== 'play' || state.turn !== seat) return;
+        if (!state || state.phase !== 'play' || state.turn !== seat || state.trick.length >= 4) return;
         const hand = state.hands[seat];
         const card = hand.find(c => c.id === cardId);
         if (!card) return;
@@ -11000,6 +11191,7 @@
         state.trick.push({ seat, card });
         playCardFoley();
 
+        // نطق البلوت فقط عند رمي آخر ورقة (الثانية) من شايب وبنت الحكم
         if (state.gameType === 'hokum' && state.balootOwnerSeat === seat && !state.balootAnnounced &&
             card.s === state.trumpSuit && (card.r === 'K' || card.r === 'Q')) {
           if (!state.balootFirstPlayed) {
@@ -11007,7 +11199,7 @@
           } else {
             state.balootAnnounced = true;
             state.bidsText[seat] = 'بلوت!';
-            speakBaloot('بلوت', 'win');
+            setVoiceEvent('بلوت', 'win', false);
             UtilsModule.showToast('بلوت! (+2 نقطة عند الحساب)');
           }
         }
@@ -11015,7 +11207,7 @@
         if (state.trick.length < 4) {
           state.turn = (seat + 1) % 4;
           state.statusMsg = 'دور ' + state.seats[state.turn].name;
-          syncAndRender();
+          syncAndRender(false);
           return;
         }
 
@@ -11024,21 +11216,9 @@
         for (const t of state.trick) pts += cardPoints(t.card, state.gameType, state.trumpSuit);
         const isLast = state.trickCount === 7;
         if (isLast) pts += 10;
-        const guardRoundId = state.roundId;
-
         state.statusMsg = 'الأكلة لـ ' + state.seats[winSeat].name + ' (+' + pts + ' بنط' + (isLast ? ' مع الأرض' : '') + ')';
-        renderUI();
-        clearTimeout(botTimer);
-        botTimer = setTimeout(() => {
-          if (!state || state.phase !== 'play' || state.roundId !== guardRoundId) return;
-          if (winSeat % 2 === 0) { state.abnatUs += pts; state.tricksUs++; }
-          else { state.abnatThem += pts; state.tricksThem++; }
-          state.trick = [];
-          state.trickCount++;
-          state.turn = winSeat;
-          if (state.trickCount >= 8) finishRound();
-          else syncAndRender();
-        }, 720);
+        syncAndRender(false);
+        if (canControlSetup()) scheduleTrickResolve(state.roundId);
       }
 
       function finishRound() {
@@ -11052,18 +11232,17 @@
 
         const balootUs = state.balootAnnounced && state.balootOwnerTeam === 0 ? 2 : 0;
         const balootThem = state.balootAnnounced && state.balootOwnerTeam === 1 ? 2 : 0;
-
         const conv = (abnat) => isSun ? Math.round((abnat * 2) / 10) : Math.round(abnat / 10);
         let rndUs = 0, rndThem = 0, note = '';
 
         if (state.tricksUs === 8) {
           rndUs = (isSun ? 44 : 25) + projUs + balootUs;
           rndThem = balootThem;
-          note = 'كبوت لنا! 🔥';
+          note = 'كبوت للفريق الأول! 🔥';
         } else if (state.tricksThem === 8) {
           rndThem = (isSun ? 44 : 25) + projThem + balootThem;
           rndUs = balootUs;
-          note = 'كبوت لهم!';
+          note = 'كبوت للفريق الثاني! 🔥';
         } else {
           const totalUs = conv(state.abnatUs) + projUs;
           const totalThem = conv(state.abnatThem) + projThem;
@@ -11071,15 +11250,15 @@
           if (buyerTeam === 0 && totalUs < totalThem) {
             rndThem = fullBase + projUs + projThem + balootThem;
             rndUs = balootUs;
-            note = 'خسارة على فريقنا! النقاط للخصم';
+            note = 'خسارة على الفريق المشتري! النقاط للخصم';
           } else if (buyerTeam === 1 && totalThem < totalUs) {
             rndUs = fullBase + projUs + projThem + balootUs;
             rndThem = balootThem;
-            note = 'خسارة على الخصم! النقاط لنا';
+            note = 'خسارة على الفريق المشتري! النقاط للخصم';
           } else {
             rndUs = totalUs + balootUs;
             rndThem = totalThem + balootThem;
-            note = 'لنا ' + totalUs + ' • لهم ' + totalThem;
+            note = 'نتيجة الجولة: ' + totalUs + ' • ' + totalThem;
           }
         }
 
@@ -11087,8 +11266,8 @@
         state.scoreUs += (rndUs - balootUs) * mult + balootUs;
         state.scoreThem += (rndThem - balootThem) * mult + balootThem;
         if (mult > 1) note += ' (×' + mult + ')';
-
         state.lastSummary = note;
+
         if (state.scoreUs >= TARGET_SCORE || state.scoreThem >= TARGET_SCORE) {
           state.phase = 'matchEnd';
           const weWon = state.scoreUs >= state.scoreThem;
@@ -11104,7 +11283,7 @@
           state.phase = 'roundEnd';
           SoundFXModule.play(rndUs >= rndThem ? 'win' : 'tap');
         }
-        syncAndRender();
+        syncAndRender(true);
       }
 
       function botChooseBid(seat) {
@@ -11126,7 +11305,6 @@
         }
         return bestV >= hokTh + 2 ? { action: 'hokum', suit: bestS } : { action: 'pass' };
       }
-
       function botChooseCard(seat) {
         const lvl = getAiLevel();
         const hand = state.hands[seat];
@@ -11144,23 +11322,25 @@
         if (winningCards.length) return winningCards.sort((a, b) => cardRankStrength(a, state.gameType, state.trumpSuit) - cardRankStrength(b, state.gameType, state.trumpSuit))[0];
         return legal.slice().sort((a, b) => cardPoints(a, state.gameType, state.trumpSuit) - cardPoints(b, state.gameType, state.trumpSuit))[0];
       }
-
       function maybeRunBot() {
         clearTimeout(botTimer);
+        if (!canControlSetup()) return; // المضيف فقط يحرّك البوتات لمنع التعليق والتكرار
         if (!state || (state.phase !== 'bidding' && state.phase !== 'play')) return;
+        if (state.phase === 'play' && state.trick.length >= 4) return;
         const cur = state.seats[state.turn];
         if (!cur || !cur.isBot) return;
         const guardRoundId = state.roundId;
+        const guardVer = state.ver;
         botTimer = setTimeout(() => {
-          if (!state || state.roundId !== guardRoundId) return;
+          if (!state || state.roundId !== guardRoundId || state.ver !== guardVer) return;
           if (state.phase === 'bidding') {
             const b = botChooseBid(state.turn);
             applyBid(state.turn, b.action, b.suit);
-          } else if (state.phase === 'play') {
+          } else if (state.phase === 'play' && state.trick.length < 4) {
             const c = botChooseCard(state.turn);
             if (c) playCard(state.turn, c.id);
           }
-        }, 520);
+        }, 560);
       }
 
       function renderCardEl(card, opts) {
@@ -11172,17 +11352,6 @@
         return div;
       }
 
-      function canControlSetup() {
-        const rm = RoomsModule.getRoom();
-        return !rm || RoomsModule.isHost();
-      }
-      function persistConfig() {
-        const rm = RoomsModule.getRoom();
-        if (!rm || !RoomsModule.isHost()) return;
-        RoomsModule.updateRoomState(r => {
-          r.balootConfig = { botCount: selectedBotCount, friendPosition, matchStarted };
-        });
-      }
       function renderUI() {
         const aiLvl = getAiLevel();
         const tierTxt = 'ذكاء البوت: ' + aiLvl + '/5 (' + AI_TIERS[aiLvl - 1] + ')';
@@ -11191,7 +11360,6 @@
         const aiBadge = document.getElementById('balootAiLevelBadge');
         if (aiBadge) aiBadge.textContent = tierTxt;
 
-        // تقييد إعدادات عدد البوتات ومكان خويك للمضيف فقط مع مزامنة فورية للضيف
         const isHostCtrl = canControlSetup();
         document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(b => {
           b.classList.toggle('active', Number(b.dataset.bots) === selectedBotCount);
@@ -11215,6 +11383,8 @@
         }
         const openSetupBtn = document.getElementById('balootOpenSetupBtn');
         if (openSetupBtn) openSetupBtn.classList.toggle('hidden-view', !isHostCtrl);
+        const newMatchBtn = document.getElementById('balootNewMatchBtn');
+        if (newMatchBtn) newMatchBtn.classList.toggle('hidden-view', !isHostCtrl);
 
         const preCard = document.getElementById('balootPreGameCard');
         const activeBar = document.getElementById('balootActiveTopBar');
@@ -11223,6 +11393,9 @@
         if (activeBar) activeBar.classList.toggle('hidden-view', !matchStarted);
         if (tableShell) tableShell.classList.toggle('hidden-view', !matchStarted);
         if (!matchStarted || !state) return;
+
+        const mySeat = mySeatIndex();
+        const myTeam = mySeat % 2;
 
         // خانات المشترى (حكم / صن)
         const sunSlot = document.getElementById('balootBuyerSunSlot');
@@ -11244,42 +11417,51 @@
           if (!el) return;
           el.className = 'baloot-proj-slot';
           if (k === 'بلوت') {
-            if (state.balootAnnounced) el.classList.add(state.balootOwnerTeam === 0 ? 'declared-us' : 'declared-them');
-            else if (state.balootOwnerTeam === 0 && state.gameType === 'hokum') el.classList.add('available');
+            if (state.balootAnnounced) el.classList.add(state.balootOwnerTeam === myTeam ? 'declared-us' : 'declared-them');
+            else if (state.balootOwnerTeam === myTeam && state.gameType === 'hokum') el.classList.add('available');
             return;
           }
-          const decUs = state.declaredProjects.some((p, i) => p && i % 2 === 0 && p.type === k);
-          const decThem = state.declaredProjects.some((p, i) => p && i % 2 === 1 && p.type === k);
-          const hasMine = state.phase === 'play' && state.trickCount === 0 && (state.projects[0] || []).some(p => p.type === k);
+          const decUs = state.declaredProjects.some((p, i) => p && (i % 2) === myTeam && p.type === k);
+          const decThem = state.declaredProjects.some((p, i) => p && (i % 2) !== myTeam && p.type === k);
+          const hasMine = state.phase === 'play' && state.trickCount === 0 && (state.projects[mySeat] || []).some(p => p.type === k);
           if (decUs) el.classList.add('declared-us');
           else if (decThem) el.classList.add('declared-them');
           else if (hasMine) el.classList.add('available');
         });
-        document.getElementById('balootScoreUs').textContent = String(state.scoreUs || 0);
-        document.getElementById('balootScoreThem').textContent = String(state.scoreThem || 0);
+
+        const usScore = myTeam === 0 ? state.scoreUs : state.scoreThem;
+        const themScore = myTeam === 0 ? state.scoreThem : state.scoreUs;
+        document.getElementById('balootScoreUs').textContent = String(usScore || 0);
+        document.getElementById('balootScoreThem').textContent = String(themScore || 0);
+
         const cChip = document.getElementById('balootContractChip');
         if (state.gameType) {
           cChip.textContent = (state.gameType === 'sun' ? 'صن' : ('حكم ' + SUIT_SYM[state.trumpSuit])) + (state.multiplier > 1 ? (' ×' + state.multiplier) : '');
         } else {
           cChip.textContent = 'الدورة ' + state.bidRound + ' من المزايدة';
         }
-        for (let s = 1; s <= 3; s++) {
-          const tag = document.getElementById('balootSeatTag' + s);
-          const nm = document.getElementById('balootSeatName' + s);
-          const dl = document.getElementById('balootDealer' + s);
-          const bb = document.getElementById('balootBidBubble' + s);
-          if (nm) nm.textContent = state.seats[s].name;
-          if (tag) tag.classList.toggle('is-turn', (state.phase === 'bidding' || state.phase === 'play') && state.turn === s);
-          if (dl) dl.classList.toggle('hidden-view', state.dealer !== s);
+
+        // عرض المقاعد بشكل نسبي بحيث كل لاعب يرى نفسه بالأسفل دائماً
+        for (let absS = 0; absS < 4; absS++) {
+          const vp = relPos(absS, mySeat);
+          if (vp === 0) continue;
+          const tag = document.getElementById('balootSeatTag' + vp);
+          const nm = document.getElementById('balootSeatName' + vp);
+          const dl = document.getElementById('balootDealer' + vp);
+          const bb = document.getElementById('balootBidBubble' + vp);
+          if (nm) nm.textContent = state.seats[absS].name;
+          if (tag) tag.classList.toggle('is-turn', (state.phase === 'bidding' || state.phase === 'play') && state.turn === absS);
+          if (dl) dl.classList.toggle('hidden-view', state.dealer !== absS);
           if (bb) {
-            const bTxt = String(state.bidsText[s] || '').trim();
+            const bTxt = String(state.bidsText[absS] || '').trim();
             if (bTxt && bTxt !== 'بس' && bTxt !== 'ولا') { bb.textContent = bTxt; bb.classList.remove('hidden-view'); }
             else bb.classList.add('hidden-view');
           }
         }
+
         document.getElementById('balootStatusLine').textContent = state.statusMsg || '';
-        for (let s = 0; s < 4; s++) {
-          const slot = document.getElementById('balootTrickSlot' + s);
+        for (let vp = 0; vp < 4; vp++) {
+          const slot = document.getElementById('balootTrickSlot' + vp);
           if (slot) slot.innerHTML = '';
         }
         const center = document.getElementById('balootTrickCenter');
@@ -11289,31 +11471,35 @@
         }
         if (state.phase === 'play' && state.trick && state.trick.length) {
           state.trick.forEach(t => {
-            const slot = document.getElementById('balootTrickSlot' + t.seat);
+            const vp = relPos(t.seat, mySeat);
+            const slot = document.getElementById('balootTrickSlot' + vp);
             if (slot) slot.appendChild(renderCardEl(t.card, {}));
           });
         }
+
         const handEl = document.getElementById('balootMyHand');
         handEl.innerHTML = '';
-        const myTurnPlay = state.phase === 'play' && state.turn === 0;
-        const legalIds = new Set(myTurnPlay ? getLegalCards(state.hands[0], state.trick, state.gameType, state.trumpSuit, 0).map(c => c.id) : []);
-        state.hands[0].forEach(c => {
+        const myTurnPlay = state.phase === 'play' && state.turn === mySeat && state.trick.length < 4;
+        const myHand = state.hands[mySeat] || [];
+        const legalIds = new Set(myTurnPlay ? getLegalCards(myHand, state.trick, state.gameType, state.trumpSuit, mySeat).map(c => c.id) : []);
+        myHand.forEach(c => {
           const isLegal = myTurnPlay && legalIds.has(c.id);
-          handEl.appendChild(renderCardEl(c, { legal: isLegal, illegal: myTurnPlay && !isLegal, onClick: myTurnPlay ? () => playCard(0, c.id) : null }));
+          handEl.appendChild(renderCardEl(c, { legal: isLegal, illegal: myTurnPlay && !isLegal, onClick: myTurnPlay ? () => playCard(mySeat, c.id) : null }));
         });
+
         const dock = document.getElementById('balootActionsDock');
         dock.innerHTML = '';
-        if (state.phase === 'bidding' && state.turn === 0) {
+        if (state.phase === 'bidding' && state.turn === mySeat) {
           const btnSun = document.createElement('button');
           btnSun.type = 'button'; btnSun.className = 'baloot-act-btn sun'; btnSun.textContent = 'صن';
-          btnSun.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'sun'); });
+          btnSun.addEventListener('click', () => { showSuitPicker = false; applyBid(mySeat, 'sun'); });
           dock.appendChild(btnSun);
 
           const btnHok = document.createElement('button');
           btnHok.type = 'button'; btnHok.className = 'baloot-act-btn hokum';
           btnHok.textContent = state.bidRound === 1 ? ('حكم ' + SUIT_SYM[state.floorCard.s]) : 'حكم ثاني';
           btnHok.addEventListener('click', () => {
-            if (state.bidRound === 1) applyBid(0, 'hokum', state.floorCard.s);
+            if (state.bidRound === 1) applyBid(mySeat, 'hokum', state.floorCard.s);
             else { showSuitPicker = !showSuitPicker; renderUI(); }
           });
           dock.appendChild(btnHok);
@@ -11321,7 +11507,7 @@
           const btnPass = document.createElement('button');
           btnPass.type = 'button'; btnPass.className = 'baloot-act-btn';
           btnPass.textContent = state.bidRound === 1 ? 'بس' : 'ولا';
-          btnPass.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'pass'); });
+          btnPass.addEventListener('click', () => { showSuitPicker = false; applyBid(mySeat, 'pass'); });
           dock.appendChild(btnPass);
 
           if (showSuitPicker && state.bidRound === 2) {
@@ -11330,28 +11516,28 @@
               const sb = document.createElement('button');
               sb.type = 'button'; sb.className = 'baloot-suit-btn' + (SUIT_RED[s] ? ' red' : '');
               sb.textContent = SUIT_SYM[s]; sb.title = SUIT_NAME[s];
-              sb.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'hokum', s); });
+              sb.addEventListener('click', () => { showSuitPicker = false; applyBid(mySeat, 'hokum', s); });
               sp.appendChild(sb);
             });
             dock.appendChild(sp);
           }
         } else if (state.phase === 'play') {
-          if (state.trickCount === 0 && !state.declaredProjects[0] && state.projects[0] && state.projects[0].length) {
+          if (state.trickCount === 0 && !state.declaredProjects[mySeat] && state.projects[mySeat] && state.projects[mySeat].length) {
             const bp = document.createElement('button');
             bp.type = 'button'; bp.className = 'baloot-act-btn proj';
-            bp.textContent = 'كشف ' + bestProject(state.projects[0]).type;
-            bp.addEventListener('click', declareMyProject);
+            bp.textContent = 'كشف ' + bestProject(state.projects[mySeat]).type;
+            bp.addEventListener('click', () => declareMyProject());
             dock.appendChild(bp);
           }
-          if (state.trickCount === 0 && state.trick.length === 0 && state.buyerSeat % 2 !== 0 && state.multiplier < 4) {
+          if (state.trickCount === 0 && state.trick.length === 0 && (state.buyerSeat % 2) !== myTeam && state.multiplier < 4) {
             const bd = document.createElement('button');
             bd.type = 'button'; bd.className = 'baloot-act-btn dbl';
             const nextM = state.multiplier === 1 ? 2 : (state.multiplier === 2 ? 3 : 4);
             bd.textContent = nextM === 2 ? 'دبل ×2' : (nextM === 3 ? 'ثري ×3' : 'فور ×4');
-            bd.addEventListener('click', () => applyDouble(0, nextM));
+            bd.addEventListener('click', () => applyDouble(mySeat, nextM));
             dock.appendChild(bd);
           }
-          if (state.turn === 0 && state.trick.length === 0 && state.hands[0] && state.hands[0].length > 0 && state.hands[0].length <= 5) {
+          if (state.turn === mySeat && state.trick.length === 0 && myHand.length > 0 && myHand.length <= 5) {
             const bs = document.createElement('button');
             bs.type = 'button'; bs.className = 'baloot-act-btn sawa';
             bs.id = 'balootSawaBtn';
@@ -11362,52 +11548,85 @@
           if (!dock.children.length) {
             const info = document.createElement('div');
             info.style.cssText = 'color:#e2e8f0;font-size:12px;font-weight:700;padding:4px 8px;';
-            info.textContent = state.turn === 0 ? 'دورك — اضغط على ورقة مضاءة للعب' : ('دور ' + state.seats[state.turn].name + '...');
+            info.textContent = state.turn === mySeat ? 'دورك — اضغط على ورقة مضاءة للعب' : ('دور ' + state.seats[state.turn].name + '...');
             dock.appendChild(info);
           }
         }
+
         const endBanner = document.getElementById('balootEndBanner');
         if (state.phase === 'roundEnd' || state.phase === 'matchEnd') {
           endBanner.classList.remove('hidden-view');
           const isMatch = state.phase === 'matchEnd';
-          const weWon = state.scoreUs >= state.scoreThem;
+          const weWon = usScore >= themScore;
           document.getElementById('balootEndTitle').textContent = isMatch
             ? (weWon ? 'مبروك! فزت بالصكة (+50 نقطة)' : 'انتهت الصكة — فاز الفريق الثاني')
             : ('انتهت الجولة ' + state.roundNum);
-          document.getElementById('balootEndSub').textContent = state.lastSummary + ' • النتيجة: لنا ' + state.scoreUs + ' - لهم ' + state.scoreThem;
-          document.getElementById('balootNextRoundBtn').textContent = isMatch ? 'صكة جديدة' : 'الجولة التالية';
+          document.getElementById('balootEndSub').textContent = state.lastSummary + ' • النتيجة: لنا ' + usScore + ' - لهم ' + themScore;
+          const nextBtn = document.getElementById('balootNextRoundBtn');
+          if (nextBtn) {
+            nextBtn.textContent = isMatch ? 'صكة جديدة' : 'الجولة التالية';
+            nextBtn.classList.toggle('hidden-view', !isHostCtrl);
+          }
         } else {
           endBanner.classList.add('hidden-view');
         }
       }
 
-      function syncAndRender() { renderUI(); if (matchStarted) maybeRunBot(); }
+      function syncAndRender(alsoPersistRoom) {
+        if (state) {
+          state.ver = (state.ver || 0) + 1;
+          state.updatedAt = Date.now();
+          lastAppliedRound = state.roundId || '';
+          lastAppliedVer = state.ver;
+        }
+        renderUI();
+        pushLiveState(!!alsoPersistRoom);
+        if (matchStarted && canControlSetup()) maybeRunBot();
+      }
+
       function syncFromRoom(room) {
+        if (room && room.code) ensureLiveWatch(room.code);
         if (room && room.balootConfig && !RoomsModule.isHost()) {
           if (typeof room.balootConfig.botCount === 'number') selectedBotCount = Math.max(0, Math.min(3, room.balootConfig.botCount));
           if (room.balootConfig.friendPosition === 'opponent' || room.balootConfig.friendPosition === 'partner') friendPosition = room.balootConfig.friendPosition;
           if (typeof room.balootConfig.matchStarted === 'boolean') matchStarted = room.balootConfig.matchStarted;
         }
-        if (!state) state = (room && room.balootState) ? room.balootState : createState(room ? room.players : [], selectedBotCount);
+        if (room && room.balootState) {
+          const incoming = normalizeState(room.balootState);
+          if (incoming) {
+            const isNewRound = incoming.roundId && incoming.roundId !== lastAppliedRound;
+            if (!state || isNewRound || incoming.ver > lastAppliedVer) {
+              state = incoming;
+              lastAppliedRound = incoming.roundId || '';
+              lastAppliedVer = incoming.ver || 0;
+            }
+          }
+        }
         renderUI();
-        if (matchStarted) maybeRunBot();
+        if (matchStarted && canControlSetup()) maybeRunBot();
       }
+
       function startNewMatch() {
         if (!canControlSetup()) { UtilsModule.showToast('المضيف فقط يقدر يبدأ الصكة'); return; }
         clearTimeout(botTimer);
+        clearTimeout(trickTimer);
         const rm = RoomsModule.getRoom();
+        if (rm && rm.code) ensureLiveWatch(rm.code);
         matchStarted = true;
         showSuitPicker = false;
         state = createState(rm ? rm.players : [], selectedBotCount);
-        persistConfig();
-        playDealBurst();
-        speakBaloot('أول', 'pass');
-        syncAndRender();
+        state.ver = 1;
+        setVoiceEvent('أول', 'pass', true);
+        syncAndRender(true);
       }
+
       function stop() {
         clearTimeout(botTimer); botTimer = null;
+        clearTimeout(trickTimer); trickTimer = null;
+        detachLiveWatch();
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
       }
+
       function init() {
         document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -11431,6 +11650,7 @@
         document.getElementById('balootOpenSetupBtn')?.addEventListener('click', () => {
           if (!canControlSetup()) return;
           clearTimeout(botTimer);
+          clearTimeout(trickTimer);
           matchStarted = false;
           persistConfig();
           renderUI();
@@ -11451,15 +11671,16 @@
         });
         document.getElementById('balootNewMatchBtn')?.addEventListener('click', startNewMatch);
         document.getElementById('balootNextRoundBtn')?.addEventListener('click', () => {
-          if (!state) return;
+          if (!state || !canControlSetup()) return;
           if (state.phase === 'matchEnd') {
             startNewMatch();
           } else {
             clearTimeout(botTimer);
+            clearTimeout(trickTimer);
             state = createRound(state, null, selectedBotCount);
-            playDealBurst();
-            speakBaloot('ورق', 'pass');
-            syncAndRender();
+            state.ver = 1;
+            setVoiceEvent('ورق', 'pass', true);
+            syncAndRender(true);
           }
         });
         document.getElementById('switchFromBalootBtn')?.addEventListener('click', () => document.getElementById('switchGameTopBtn')?.click());
