@@ -2688,6 +2688,322 @@
       border-color: rgba(15, 23, 42, 0.10);
     }
 
+
+    /* === وضع التركيز أثناء اللعب (Focus Mode) === */
+    .focus-toggle-btn {
+      height: 38px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 12px;
+    }
+    .focus-toggle-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .focus-exit-fab {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 12px;
+      z-index: 940;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), background 160ms ease;
+    }
+    .focus-exit-fab:active { transform: scale(0.96); }
+    .focus-exit-fab svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    body.focus-game-mode .app-topbar,
+    body.focus-game-mode #liquidNav,
+    body.focus-game-mode #roomHeaderCard,
+    body.focus-game-mode #roomPlayersCard,
+    body.focus-game-mode #roomReactionsBar,
+    body.focus-game-mode #roomGamePicker,
+    body.focus-game-mode #scrollProgressBar {
+      display: none !important;
+    }
+    body.focus-game-mode .focus-exit-fab {
+      display: inline-flex;
+    }
+    body.focus-game-mode .app-main,
+    body.focus-game-mode #tabRoomsView,
+    body.focus-game-mode #roomActiveBox {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 52px) !important;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px) !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      margin: 0 auto !important;
+      max-width: 680px !important;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    body.focus-game-mode #tabRoomsView.hidden-view {
+      display: none !important;
+    }
+    body.focus-game-mode #roomActiveBox > .card {
+      margin-bottom: 0 !important;
+      width: 100%;
+    }
+
+    /* === لعبة بلوت (Baloot) — خلفية المجلس الخليجي التراثية === */
+    .game-square-card.baloot-theme {
+      background: linear-gradient(145deg, #7f1d1d 0%, #991b1b 45%, #450a0a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .game-square-card.baloot-theme::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.28), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(253, 224, 71, 0.08) 0 8px, transparent 8px 16px);
+      pointer-events: none;
+    }
+    .game-square-card.baloot-theme .sq-top,
+    .game-square-card.baloot-theme .sq-bottom { position: relative; z-index: 1; }
+    .game-square-card.baloot-theme .sq-title { font-size: 13px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+    .game-square-card.baloot-theme .sq-sub { font-size: 9.5px; opacity: 0.94; text-shadow: 0 1px 4px rgba(0,0,0,0.75); }
+
+    #balootGamePanel { padding: 10px !important; overflow: hidden; }
+    .baloot-setup-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 14px; margin-bottom: 8px;
+      background: rgba(15, 23, 42, 0.05); border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 12px;
+    }
+    body.dark-theme .baloot-setup-bar {
+      background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1);
+    }
+    .baloot-bot-pills { display: inline-flex; align-items: center; gap: 4px; }
+    .baloot-bot-pill {
+      min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid rgba(15,23,42,0.14); background: #fff; color: #1e293b;
+      font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+      transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+    }
+    body.dark-theme .baloot-bot-pill { background: #1e293b; color: #e2e8f0; border-color: rgba(255,255,255,0.14); }
+    .baloot-bot-pill.active { background: #b91c1c; color: #fff; border-color: #991b1b; }
+    .baloot-ai-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(217, 119, 6, 0.16); color: #92400e; border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+    body.dark-theme .baloot-ai-badge { color: #fcd34d; background: rgba(245, 158, 11, 0.18); }
+
+    /* طاولة المجلس الخليجي (مطابقة للصورة المرجعية) */
+    .baloot-table-shell {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #5c3419;
+      box-shadow: 0 18px 42px rgba(28, 12, 4, 0.42), inset 0 0 0 1px rgba(255, 224, 178, 0.25);
+      min-height: 515px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 8px 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      background:
+        radial-gradient(ellipse 60% 24% at 50% 0%, rgba(255, 232, 180, 0.52), transparent 72%),
+        radial-gradient(circle at 92% 24%, rgba(255, 200, 95, 0.42), transparent 22%),
+        repeating-linear-gradient(90deg, #6e3d1e 0 38px, #5c3217 38px 40px, #7b4623 40px 76px, #643619 76px 78px);
+    }
+    .baloot-curtain {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 58%; height: 26px; pointer-events: none; z-index: 1;
+      background: linear-gradient(180deg, #e7cfa8 0%, #c89f69 65%, rgba(120,74,34,0) 100%);
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+    .baloot-decor-table {
+      position: absolute; top: 52px; left: 10px; width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6b7f82, #374b4e);
+      border: 2px solid #263537; box-shadow: 0 6px 14px rgba(0,0,0,0.4); z-index: 1; pointer-events: none;
+    }
+    .baloot-decor-table::after {
+      content: ''; position: absolute; top: 10px; left: 11px; width: 12px; height: 12px; border-radius: 50%;
+      background: radial-gradient(circle, #fef3c7 0%, #b45309 75%);
+      border: 1.5px solid #fff;
+    }
+    .baloot-decor-lamp {
+      position: absolute; top: 50px; right: 10px; width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle, #fff7d6 0%, #f59e0b 52%, #b91c1c 82%, transparent 100%);
+      box-shadow: 0 0 28px 10px rgba(251, 191, 36, 0.45);
+      z-index: 1; pointer-events: none;
+    }
+    .baloot-sofa {
+      position: absolute; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, #e0a458 0%, #b8732a 55%, #8a4f16 100%);
+      border: 2px solid #6b3b10;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.36), inset 0 2px 4px rgba(255,235,200,0.45);
+    }
+    .baloot-sofa.top { top: 44px; left: 50%; transform: translateX(-50%); width: 148px; height: 34px; border-radius: 14px 14px 8px 8px; }
+    .baloot-sofa.bottom { bottom: 68px; left: 50%; transform: translateX(-50%); width: 156px; height: 28px; border-radius: 8px 8px 14px 14px; }
+    .baloot-sofa.left { left: 4px; top: 50%; transform: translateY(-54%); width: 28px; height: 126px; border-radius: 12px 6px 6px 12px; }
+    .baloot-sofa.right { right: 4px; top: 50%; transform: translateY(-54%); width: 28px; height: 126px; border-radius: 6px 12px 12px 6px; }
+    .baloot-rug {
+      position: relative; z-index: 2;
+      margin: 4px auto;
+      width: min(82%, 310px);
+      min-height: 220px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(185, 28, 28, 0.25), transparent 68%),
+        linear-gradient(145deg, #991b1b 0%, #b91c1c 45%, #7f1d1d 100%);
+      border: 10px solid #4a2520;
+      outline: 2px dashed rgba(251, 191, 36, 0.65);
+      outline-offset: -14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.48), inset 0 0 28px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 10px;
+    }
+    .baloot-rug::before,
+    .baloot-rug::after {
+      content: ''; position: absolute; left: -10px; right: -10px; height: 6px;
+      background: repeating-linear-gradient(90deg, #3b1e1a 0 3px, transparent 3px 6px);
+    }
+    .baloot-rug::before { top: -16px; }
+    .baloot-rug::after { bottom: -16px; }
+    .baloot-scoreboard {
+      position: relative; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(15, 23, 42, 0.86); color: #fff;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 14px; padding: 6px 10px;
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+    }
+    .baloot-score-pair { display: flex; align-items: center; gap: 8px; }
+    .baloot-team-pill {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 3px 11px; min-width: 58px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .baloot-team-pill.us { border-color: rgba(74, 222, 128, 0.45); }
+    .baloot-team-pill.them { border-color: rgba(248, 113, 113, 0.45); }
+    .baloot-team-lbl { font-size: 10px; color: #cbd5e1; font-weight: 700; }
+    .baloot-team-num { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .baloot-contract-chip {
+      font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a;
+      text-align: center;
+    }
+    .baloot-seat-tag {
+      position: relative; z-index: 4;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4px 9px; border-radius: 10px; min-width: 68px;
+      background: rgba(255, 255, 255, 0.94); color: #0f172a;
+      border: 2px solid rgba(120, 53, 15, 0.35);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.32);
+      font-size: 10.5px; font-weight: 800; line-height: 1.25;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .baloot-seat-tag.is-turn {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 6px 16px rgba(0,0,0,0.4);
+      transform: scale(1.06);
+    }
+    .baloot-seat-tag .dealer-dot {
+      font-size: 9px; background: #fef08a; color: #713f12; padding: 1px 5px; border-radius: 999px; margin-top: 2px;
+    }
+    .baloot-bid-bubble {
+      margin-top: 3px; font-size: 10.5px; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88); color: #fef08a;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .baloot-middle-row {
+      position: relative; z-index: 3;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      width: 100%;
+    }
+    .baloot-side-seat { display: flex; flex-direction: column; align-items: center; width: 64px; flex-shrink: 0; }
+    .baloot-top-seat { display: flex; flex-direction: column; align-items: center; margin: 4px 0 2px; position: relative; z-index: 4; }
+    .b-card {
+      width: 48px; height: 68px; border-radius: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.32);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 4px 4px; font-weight: 900; position: relative; flex-shrink: 0;
+      color: #0f172a; font-variant-numeric: tabular-nums;
+      transition: transform 160ms var(--ease-out, cubic-bezier(0.22,1,0.36,1)), box-shadow 160ms ease, opacity 160ms ease;
+    }
+    .b-card.red { color: #dc2626; }
+    .b-card .b-corner { align-self: flex-start; font-size: 11px; line-height: 1; display: flex; flex-direction: column; align-items: center; }
+    .b-card .b-center { font-size: 20px; line-height: 1; position: absolute; top: 52%; left: 50%; transform: translate(-50%, -50%); }
+    .b-card.lg { width: 58px; height: 82px; border-radius: 10px; }
+    .b-card.lg .b-corner { font-size: 13px; }
+    .b-card.lg .b-center { font-size: 26px; }
+    .b-trick-area {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto auto;
+      align-items: center; justify-items: center; gap: 4px; width: 100%; min-height: 158px;
+    }
+    .b-trick-slot-top { grid-column: 2; grid-row: 1; }
+    .b-trick-slot-left { grid-column: 1; grid-row: 2; }
+    .b-trick-slot-center { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; }
+    .b-trick-slot-right { grid-column: 3; grid-row: 2; }
+    .b-trick-slot-bottom { grid-column: 2; grid-row: 3; }
+    .baloot-hand-wrap {
+      position: relative; z-index: 5;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 10px 4px 2px; min-height: 88px;
+    }
+    .baloot-hand-wrap .b-card { margin-left: -14px; cursor: pointer; }
+    .baloot-hand-wrap .b-card:last-child { margin-left: 0; }
+    .baloot-hand-wrap .b-card.legal:hover { transform: translateY(-12px) scale(1.06); z-index: 10; box-shadow: 0 10px 22px rgba(250, 204, 21, 0.55); }
+    .baloot-hand-wrap .b-card.legal:active { transform: translateY(-14px) scale(1.04); }
+    .baloot-hand-wrap .b-card.illegal { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.35); }
+    .baloot-actions-dock {
+      position: relative; z-index: 6;
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.88); border-radius: 14px; padding: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+      margin-top: 4px;
+    }
+    .baloot-act-btn {
+      flex: 1; min-width: 72px; height: 40px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a; font-size: 13px; font-weight: 900; font-family: inherit;
+      cursor: pointer; transition: transform 130ms ease, filter 130ms ease;
+    }
+    .baloot-act-btn:active { transform: scale(0.95); }
+    .baloot-act-btn.sun { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #422006; border-color: #ca8a04; }
+    .baloot-act-btn.hokum { background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%); color: #fff; border-color: #991b1b; }
+    .baloot-act-btn.dbl { background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%); color: #fff; border-color: #6d28d9; }
+    .baloot-act-btn.proj { background: linear-gradient(180deg, #86efac 0%, #16a34a 100%); color: #fff; border-color: #15803d; }
+    .baloot-suit-picker { display: flex; gap: 6px; width: 100%; justify-content: center; margin-top: 4px; }
+    .baloot-suit-btn {
+      width: 48px; height: 38px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.3);
+      background: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+    }
+    .baloot-suit-btn.red { color: #dc2626; }
+    .baloot-status-line {
+      position: relative; z-index: 4; text-align: center; font-size: 11.5px; font-weight: 800;
+      color: #fef3c7; text-shadow: 0 2px 6px rgba(0,0,0,0.85); margin-top: 3px; min-height: 16px;
+    }
   </style>
 </head>
 <body>
@@ -2901,6 +3217,10 @@
             <div class="sq-top"><div class="sq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="6.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="6.5" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="17.5" r="1.5" fill="currentColor"/></svg></div><span class="sq-badge live">جديدة</span></div>
             <div class="sq-bottom"><div class="sq-title">كيرم</div><div class="sq-sub">فيزياء واقعية • بحث عشوائي</div></div>
           </article>
+          <article class="game-square-card baloot-theme" data-launch-game="baloot">
+            <div class="sq-top"><div class="sq-icon" style="font-size:20px;">🂡</div><span class="sq-badge live">جديدة</span></div>
+            <div class="sq-bottom"><div class="sq-title">بلوت</div><div class="sq-sub">صن وحكم • مشاريع • بوتات ذكية</div></div>
+          </article>
         </div>
       </section>
 
@@ -2982,7 +3302,7 @@
         </div>
 
         <div id="roomActiveBox" class="hidden-view">
-          <div class="card" style="margin-bottom:12px;padding:16px;text-align:center;">
+          <div class="card" id="roomHeaderCard" style="margin-bottom:12px;padding:16px;text-align:center;">
             <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
               <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
                 <div style="display:flex;align-items:center;justify-content:center;width:100%;">
@@ -2999,6 +3319,10 @@
                 <button type="button" class="btn-secondary hidden-view" id="switchGameTopBtn" style="height:38px;">تغيير اللعبة</button>
                 <button type="button" class="btn-secondary hidden-view" id="roomLockSettingsBtn" style="height:38px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;"></button>
                 <button type="button" class="btn-primary" id="openInviteFriendBtn" style="width:auto;height:38px;padding:0 16px;font-size:12.5px;">دعوة صديق</button>
+                <button type="button" class="btn-secondary focus-toggle-btn" id="focusModeToggleBtn" title="وضع التركيز — عرض اللعبة فقط">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                  <span>وضع التركيز</span>
+                </button>
                 <button type="button" class="btn-danger-soft" id="leaveRoomBtn">مغادرة</button>
               </div>
             </div>
@@ -3055,6 +3379,10 @@
                 <article class="game-square-card carrom-theme" id="selectCarromGameBtn" data-game-key="carrom" data-search="كيرم carrom بورد خشب ترييعة عشوائي">
                   <div class="sq-top"><div class="sq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="6.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="6.5" cy="17.5" r="1.5" fill="currentColor"/><circle cx="17.5" cy="17.5" r="1.5" fill="currentColor"/></svg></div><span class="sq-badge live" id="carromSelectBadge">اختيار</span></div>
                   <div class="sq-bottom"><div class="sq-title">كيرم</div><div class="sq-sub">فيزياء واقعية ولعب مباشر</div></div>
+                </article>
+                <article class="game-square-card baloot-theme" id="selectBalootGameBtn" data-game-key="baloot" data-search="بلوت baloot صن حكم مشاريع دبل كبوت مجلس ورق">
+                  <div class="sq-top"><div class="sq-icon" style="font-size:20px;">🂡</div><span class="sq-badge live" id="balootSelectBadge">اختيار</span></div>
+                  <div class="sq-bottom"><div class="sq-title">بلوت</div><div class="sq-sub">صن وحكم • دبل • بوتات ذكية</div></div>
                 </article>
               </div>
               <div class="room-game-empty hidden-view" id="roomGameEmptyMsg">لا توجد لعبة تطابق بحثك</div>
@@ -3378,7 +3706,100 @@
           <!-- ████████  نهاية HTML لعبة 10: كيرم  →  games/game-carrom.js  ████████ -->
           <!-- ========================================================================= -->
 
-          <div class="card" style="padding:14px 16px;">
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 11: بلوت  →  games/game-baloot.js  ████████ -->
+          <!-- ========================================================================= -->
+          <div class="card hidden-view" id="balootGamePanel" style="margin-bottom:12px;">
+            <div class="baloot-setup-bar">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span style="font-weight:800;">البوتات:</span>
+                <div class="baloot-bot-pills" id="balootBotCountRow">
+                  <button type="button" class="baloot-bot-pill" data-bots="0">0</button>
+                  <button type="button" class="baloot-bot-pill" data-bots="1">1</button>
+                  <button type="button" class="baloot-bot-pill" data-bots="2">2</button>
+                  <button type="button" class="baloot-bot-pill active" data-bots="3">3</button>
+                </div>
+                <span class="baloot-ai-badge" id="balootAiLevelBadge">ذكاء البوت: 1/5 (مبتدئ)</span>
+              </div>
+              <button type="button" class="btn-secondary" id="balootNewMatchBtn" style="height:30px;padding:0 10px;font-size:11.5px;border-radius:9px;">صكة جديدة</button>
+            </div>
+
+            <div class="baloot-table-shell" id="balootTableShell">
+              <div class="baloot-curtain"></div>
+              <div class="baloot-decor-table"></div>
+              <div class="baloot-decor-lamp"></div>
+              <div class="baloot-sofa top"></div>
+              <div class="baloot-sofa bottom"></div>
+              <div class="baloot-sofa left"></div>
+              <div class="baloot-sofa right"></div>
+
+              <div class="baloot-scoreboard">
+                <div class="baloot-score-pair">
+                  <div class="baloot-team-pill them">
+                    <span class="baloot-team-lbl">لهم</span>
+                    <span class="baloot-team-num" id="balootScoreThem">0</span>
+                  </div>
+                  <div class="baloot-team-pill us">
+                    <span class="baloot-team-lbl">لنا</span>
+                    <span class="baloot-team-num" id="balootScoreUs">0</span>
+                  </div>
+                </div>
+                <div class="baloot-contract-chip" id="balootContractChip">المزايدة...</div>
+              </div>
+
+              <div class="baloot-top-seat">
+                <div class="baloot-seat-tag" id="balootSeatTag2">
+                  <span id="balootSeatName2">الشريك</span>
+                  <span class="dealer-dot hidden-view" id="balootDealer2">الموزع</span>
+                </div>
+                <div class="baloot-bid-bubble hidden-view" id="balootBidBubble2"></div>
+              </div>
+
+              <div class="baloot-middle-row">
+                <div class="baloot-side-seat">
+                  <div class="baloot-seat-tag" id="balootSeatTag3">
+                    <span id="balootSeatName3">الخصم</span>
+                    <span class="dealer-dot hidden-view" id="balootDealer3">الموزع</span>
+                  </div>
+                  <div class="baloot-bid-bubble hidden-view" id="balootBidBubble3"></div>
+                </div>
+
+                <div class="baloot-rug">
+                  <div class="b-trick-area" id="balootTrickArea">
+                    <div class="b-trick-slot-top" id="balootTrickSlot2"></div>
+                    <div class="b-trick-slot-left" id="balootTrickSlot3"></div>
+                    <div class="b-trick-slot-center" id="balootTrickCenter"></div>
+                    <div class="b-trick-slot-right" id="balootTrickSlot1"></div>
+                    <div class="b-trick-slot-bottom" id="balootTrickSlot0"></div>
+                  </div>
+                </div>
+
+                <div class="baloot-side-seat">
+                  <div class="baloot-seat-tag" id="balootSeatTag1">
+                    <span id="balootSeatName1">الخصم</span>
+                    <span class="dealer-dot hidden-view" id="balootDealer1">الموزع</span>
+                  </div>
+                  <div class="baloot-bid-bubble hidden-view" id="balootBidBubble1"></div>
+                </div>
+              </div>
+
+              <div class="baloot-status-line" id="balootStatusLine">جارٍ توزيع الأوراق...</div>
+              <div class="baloot-hand-wrap" id="balootMyHand"></div>
+              <div class="baloot-actions-dock" id="balootActionsDock"></div>
+            </div>
+
+            <div class="round-result-banner hidden-view" id="balootEndBanner" style="margin-top:10px;">
+              <div style="font-size:17px;font-weight:800;" id="balootEndTitle">انتهت الجولة!</div>
+              <div style="font-size:13px;margin:4px 0 10px;" id="balootEndSub">—</div>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="word-choice-btn" id="balootNextRoundBtn">الجولة التالية</button>
+                <button type="button" class="word-choice-btn" id="switchFromBalootBtn" style="background:rgba(255,255,255,0.22);color:#fff;">تغيير اللعبة</button>
+              </div>
+            </div>
+          </div>
+          <!-- ████████  نهاية HTML لعبة 11: بلوت  ████████ -->
+
+          <div class="card" id="roomPlayersCard" style="padding:14px 16px;">
             <div class="section-heading" style="margin-bottom:4px;"><span style="font-size:14px;font-weight:700;">اللاعبون في الغرفة</span><span class="pill-tag" id="playersCountBadge">1</span></div>
             <div class="players-list" id="playersList"></div>
           </div>
@@ -6223,7 +6644,8 @@
           reaction: [document.getElementById('selectReactionGameBtn'), document.getElementById('reactionSelectBadge'), 'بدء أسرع ردة فعل'],
           math: [document.getElementById('selectMathGameBtn'), document.getElementById('mathSelectBadge'), 'بدء الحساب السريع'],
           list10: [document.getElementById('selectList10GameBtn'), document.getElementById('list10SelectBadge'), 'بدء اذكر 10 أشياء'],
-          carrom: [document.getElementById('selectCarromGameBtn'), document.getElementById('carromSelectBadge'), 'بدء الكيرم']
+          carrom: [document.getElementById('selectCarromGameBtn'), document.getElementById('carromSelectBadge'), 'بدء الكيرم'],
+          baloot: [document.getElementById('selectBalootGameBtn'), document.getElementById('balootSelectBadge'), 'بدء البلوت']
         };
 
         const mr = Number(room.maxRounds) || 3;
@@ -6340,12 +6762,13 @@
         if (typeof MathGameModule !== 'undefined') MathGameModule.stop();
         if (typeof List10GameModule !== 'undefined') List10GameModule.stop();
         if (typeof CarromGameModule !== 'undefined') CarromGameModule.stop();
+        if (typeof BalootGameModule !== 'undefined') BalootGameModule.stop();
       }
       function enterGamePanel(gameId) {
         DrawGameModule.stop(); TriviaGameModule.stop(); WordsGameModule.stop(); MemoryGameModule.stop(); stopExtraGames();
         document.getElementById('roomGamePicker').classList.add('hidden-view');
         document.getElementById('switchGameTopBtn').classList.toggle('hidden-view', !isRoomHost());
-        ['drawGamePanel', 'triviaGamePanel', 'wordsGamePanel', 'memoryGamePanel', 'xoGamePanel', 'spyGamePanel', 'reactionGamePanel', 'mathGamePanel', 'list10GamePanel', 'carromGamePanel'].forEach(id => {
+        ['drawGamePanel', 'triviaGamePanel', 'wordsGamePanel', 'memoryGamePanel', 'xoGamePanel', 'spyGamePanel', 'reactionGamePanel', 'mathGamePanel', 'list10GamePanel', 'carromGamePanel', 'balootGamePanel'].forEach(id => {
           const el = document.getElementById(id); if (el) el.classList.add('hidden-view');
         });
         if (gameId === 'draw') { document.getElementById('drawGamePanel').classList.remove('hidden-view'); DrawGameModule.syncFromRoom(room); }
@@ -6358,11 +6781,12 @@
         else if (gameId === 'math') { document.getElementById('mathGamePanel').classList.remove('hidden-view'); MathGameModule.syncFromRoom(room); }
         else if (gameId === 'list10') { document.getElementById('list10GamePanel').classList.remove('hidden-view'); List10GameModule.syncFromRoom(room); }
         else if (gameId === 'carrom') { document.getElementById('carromGamePanel').classList.remove('hidden-view'); CarromGameModule.syncFromRoom(room); }
+        else if (gameId === 'baloot') { document.getElementById('balootGamePanel').classList.remove('hidden-view'); BalootGameModule.syncFromRoom(room); }
       }
 
       function startSelectedGame() {
         if (!room) return;
-        if (room.players.length < 2) {
+        if (room.players.length < 2 && room.selectedGame !== 'baloot') {
           UtilsModule.showToast('لازم يدخل لاعب واحد على الأقل معك قبل بدء اللعبة!');
           return;
         }
@@ -6392,6 +6816,8 @@
           room.list10State = List10GameModule.createState(1, maxR);
         } else if (room.selectedGame === 'carrom') {
           room.carromState = CarromGameModule.createState(room.players, 1, maxR);
+        } else if (room.selectedGame === 'baloot') {
+          room.balootState = BalootGameModule.createState(room.players, null);
         }
         persistCurrentRoom();
         enterGamePanel(room.selectedGame);
@@ -6522,6 +6948,8 @@
                 List10GameModule.syncFromRoom(room);
               } else if (room.status === 'playing' && room.selectedGame === 'carrom') {
                 CarromGameModule.syncFromRoom(room);
+              } else if (room.status === 'playing' && room.selectedGame === 'baloot') {
+                BalootGameModule.syncFromRoom(room);
               }
             }
           }
@@ -8727,58 +9155,110 @@
     /* ████████  بداية JS لعبة 9: اذكر 10 أشياء  →  games/game-list10.js  ████████ */
     /* ========================================================================== */
     const List10GameModule = (function () {
-      const PROMPTS = [
-        'اذكر 10 أشياء تلقاها في المطبخ',
-        'اذكر 10 أشياء تاخذها معك للسفر',
-        'اذكر 10 أكلات شعبية أو مشهورة',
-        'اذكر 10 دول عربية',
-        'اذكر 10 مدن في السعودية',
-        'اذكر 10 حيوانات مفترسة أو برية',
-        'اذكر 10 فواكه',
-        'اذكر 10 خضروات',
-        'اذكر 10 تطبيقات مشهورة في الجوال',
-        'اذكر 10 أشياء تلقاها داخل السيارة',
-        'اذكر 10 رياضات عالمية',
-        'اذكر 10 مهن أو وظائف',
-        'اذكر 10 أشياء لونها أبيض',
-        'اذكر 10 أشياء لونها أحمر',
-        'اذكر 10 أشياء لونها أسود',
-        'اذكر 10 أشياء تلقاها في المدرسة أو الجامعة',
-        'اذكر 10 أشياء في غرفة النوم',
-        'اذكر 10 أشياء في دورة المياه',
-        'اذكر 10 أشياء تشتريها من السوبرماركت',
-        'اذكر 10 ماركات سيارات',
-        'اذكر 10 ماركات ملابس أو أحذية',
-        'اذكر 10 ألعاب فيديو أو جوال مشهورة',
-        'اذكر 10 مشروبات ساخنة أو باردة',
-        'اذكر 10 حلويات',
-        'اذكر 10 أشياء تحتاج كهرباء',
-        'اذكر 10 أشياء تلقاها في المستشفى',
-        'اذكر 10 أشياء تلقاها على الشاطئ',
-        'اذكر 10 أشياء تخاف منها الناس',
-        'اذكر 10 دول أوروبية',
-        'اذكر 10 دول آسيوية',
-        'اذكر 10 طيور',
-        'اذكر 10 حيوانات بحرية',
-        'اذكر 10 حشرات',
-        'اذكر 10 أعضاء في جسم الإنسان',
-        'اذكر 10 أشياء تلبسها',
-        'اذكر 10 أشياء في الحديقة أو البر',
-        'اذكر 10 أشياء تاخذها معك للرحلة أو الكشتة',
-        'اذكر 10 أشياء في حقيبتك أو جيبك',
-        'اذكر 10 أشياء تضحّك أو تسلّي',
-        'اذكر 10 أشياء تُكسر بسهولة',
-        'اذكر 10 أشياء باردة',
-        'اذكر 10 أشياء ساخنة',
-        'اذكر 10 أشياء تسمع صوتها يومياً',
-        'اذكر 10 أدوات مكتبية',
-        'اذكر 10 أسماء أندية كرة قدم',
-        'اذكر 10 شخصيات كرتونية أو أفلام',
-        'اذكر 10 أشياء شكلها دائري',
-        'اذكر 10 أشياء تلقاها في المطار'
+      const CATEGORY_BANK = [
+        {
+          prompt: 'اذكر 10 أشياء تلقاها في المطبخ',
+          answers: ['صحن','طبق','ملعقه','ملعقة','شوكه','شوكة','سكين','سكينه','كوب','كاس','كأس','قدر','مقلايه','مقلاة','طاوه','طاوة','ثلاجه','ثلاجة','فرن','ميكرويف','غلايه','غلاية','خلاط','شوايه','شواية','مغسله','مغسلة','حوض','مصفاه','مصفاة','لوح تقطيع','ملاس','فنجان','ابريق','دله','دلة','براد','زبديه','زبدية','صينيه','صينية','منشفه','اسفنجه','صابون','ملح','سكر','زيت','بهارات','كمون','فلفل','شاي','قهوه','رز','دقيق','مكرونه','علبه','قاروره','ترمس','فريزر','غاز','طباخه','بوتجاز','شفاط','ماكينه قهوه','غساله صحون','مطحنه','فتاحه علب','مقشره','مقص','ورق قصدير','نايلون','كيس','سفره','ملاعق','صحون','كاسات','قدور']
+        },
+        {
+          prompt: 'اذكر 10 أشياء تاخذها معك للسفر',
+          answers: ['جواز','جواز سفر','شنطه','شنطة','حقيبه','حقيبة','تذكره','تذكرة','ملابس','شاحن','جوال','هاتف','موبايل','سماعه','سماعات','باور بانك','شاحن متنقل','بطاقه','فيزا','محفظه','محفظة','فلوس','نقود','كاش','هويه','احرام','نظاره','نظارة','نظاره شمسيه','عطر','فرشاه اسنان','معجون اسنان','شامبو','منشفه','فوطه','جزمه','حذاء','شبشب','شراب','جوارب','كاب','قبعه','ساعه','كاميرا','لابتوب','مفكره','قلم','دواء','علاج','مخده سفر','وساده','مناديل','معقم','واقي شمس','كريم','مشط','ماكينه حلاقه','مكياج','فيش ثلاثي','محول كهرباء','مويه','ماء','قفل','شمسيه','مظله','خريطه','مفتاح']
+        },
+        {
+          prompt: 'اذكر 10 فواكه',
+          answers: ['تفاح','تفاحه','موز','موزه','برتقال','برتقاله','فراوله','عنب','بطيخ','حبحب','جح','شمام','خربز','مانجو','منجا','كيوي','اناناس','رمان','توت','كرز','خوخ','مشمش','كمثرى','جوافه','تين','تمر','رطب','بلح','ليمون','يوسفي','افندي','كلمنتينا','بابايا','افوكادو','جوز هند','نارجيل','برقوق','نكتارين','باشن فروت','دراجون فروت','كاكا','بوملي','قشطه','سفرجل']
+        },
+        {
+          prompt: 'اذكر 10 خضروات',
+          answers: ['طماطم','طماط','خيار','بصل','ثوم','بطاطس','بطاطا','جزر','خس','جرجير','بقدونس','كزبره','شبت','نعناع','فلفل','فليفله','باذنجان','كوسه','قرع','يقطين','ملفوف','كرنب','قرنبيط','زهره','بروكلي','سبانخ','ملوخيه','باميه','فاصوليا','بازلاء','ذره','شمندر','بنجر','فجل','لفت','زنجبيل','بطاطا حلوه','كرفس','كراث','خرشوف','فطر','مشروم','لوبيا','بازيلا','خس امريكي']
+        },
+        {
+          prompt: 'اذكر 10 دول عربية',
+          answers: ['السعوديه','سعوديه','المملكه','مصر','الامارات','امارات','الكويت','كويت','قطر','البحرين','بحرين','عمان','سلطنه عمان','الاردن','اردن','العراق','عراق','سوريا','لبنان','فلسطين','اليمن','يمن','المغرب','مغرب','الجزائر','جزائر','تونس','ليبيا','السودان','سودان','موريتانيا','الصومال','صومال','جيبوتي','جزر القمر']
+        },
+        {
+          prompt: 'اذكر 10 مدن في السعودية',
+          answers: ['الرياض','رياض','جده','جدة','مكه','مكة','مكه المكرمه','المدينه','مدينة','المدينه المنوره','الدمام','دمام','الخبر','خبر','الظهران','ظهران','الطائف','طائف','ابها','أبها','خميس مشيط','تبوك','حائل','حايل','القصيم','بريده','عنيزه','الاحساء','احساء','الهفوف','الجبيل','جبيل','ينبع','نجران','جازان','جيزان','عرعر','سكاكا','الجوف','الباحه','باحه','القطيف','قطيف','الخرج','خرج','حفر الباطن','الرس','الدرعيه','العلا','نيوم','بيشه','القريات','رابغ','الطايف','صبيا']
+        },
+        {
+          prompt: 'اذكر 10 حيوانات مفترسة أو برية',
+          answers: ['اسد','أسد','نمر','فهد','شيتا','ذئب','ذيب','ثعلب','ضبع','دب','تمساح','ثعبان','افعى','حيه','كوبرا','عقرب','قرش','نمر اسود','جاغوار','بوما','وشق','فهد عربي','ابن اوى','قرد','غوريلا','غزال','ظبي','فيل','زرافه','وحيد قرن','فرس نهر','حمار وحشي','كنغر','بومه','نسر','صقر','عقاب','خنزير بري','ببر','دب قطبي','دب بني','راكون','غرير','مها']
+        },
+        {
+          prompt: 'اذكر 10 ماركات سيارات',
+          answers: ['تويوتا','toyota','نيسان','nissan','هوندا','honda','هيونداي','هونداي','hyundai','كيا','kia','مرسيدس','بنز','mercedes','بي ام دبليو','بي ام','bmw','اودي','audi','فورد','ford','شيفروليه','شفر','chevrolet','جي ام سي','جمس','gmc','لكزس','lexus','انفينيتي','مازدا','mazda','متسوبيشي','ميتسوبيشي','سوزوكي','بورش','بورشه','فيراري','لامبورغيني','لمبرجيني','بنتلي','رولز رويس','روز رايز','رينج روفر','لاند روفر','جيب','دودج','كرايسلر','فولكس فاجن','بولو','سكودا','بيجو','رينو','تسلا','tesla','لوسيد','شانجان','ام جي','mg','هافال','جيلي','بي واي دي','byd','جاكوار','فولفو','ايسوزو','سوبارو','كاديلاك','لنكولن','جينيسيس']
+        },
+        {
+          prompt: 'اذكر 10 تطبيقات مشهورة في الجوال',
+          answers: ['واتساب','واتس','whatsapp','انستقرام','انستا','انستغرام','instagram','تيك توك','تيكتوك','tiktok','سناب','سناب شات','snapchat','تويتر','اكس','twitter','x','يوتيوب','youtube','فيسبوك','فيس بوك','facebook','تلقرام','تيليجرام','تليجرام','telegram','ديسكورد','discord','سبوتيفاي','spotify','نتفليكس','netflix','شاهد','اوبر','uber','كريم','careem','هنقرستيشن','جاهز','مرسول','نينجا','كيتا','تويتر','خرائط جوجل','جوجل ماب','قوقل ماب','جوجل','قوقل','جيميل','سفاري','كروم','ابشر','توكلنا','نفاذ','بنك','راجحي','الراجحي','اهلي','الاهلي','امازون','نون','شي ان','حراج','روبلوكس','ببجي','ماسنجر','ريديت','بينترست','لينكدان']
+        },
+        {
+          prompt: 'اذكر 10 أشياء تلقاها داخل السيارة',
+          answers: ['دركسون','مقود','طاره','مقعد','مرتبه','كرسي','حزام','حزام امان','شاشه','راديو','مسجل','مكيف','فتحه مكيف','قير','فرامل','دعاسه','بنزين','جلنط','بريك','مرايه','مراية','بوري','مساحات','شماسه','درج','طبلون','عداد','ولاعه','شاحن','مناديل','معطر','فرشات','دعاسات','مفتاح','سويتش','طفايه حريق','شنطه','اسعافات','كفر احتياط','استبنه','عفريته','مصباح','لمبه','نور','قزاز','زجاج','باب','مسند','حامل اكواب','تكايه','سماعات','ايرباق','وساده هوائيه','ستاره','بوق','نظاره','عطر','كابل','سلك شاحن']
+        },
+        {
+          prompt: 'اذكر 10 أكلات شعبية أو مشهورة',
+          answers: ['كبسه','كبسة','مندي','مظبي','مضغوط','حنيذ','بخاري','سليق','جريش','قرصان','مرقوق','هريس','مطبق','معصوب','عريكه','عريكة','فول','تميس','شاورما','برجر','بيتزا','باستا','مكرونه','بشاميل','محشي','ورق عنب','ملوخيه','كشري','فلافل','طعميه','حمص','متبل','تبوله','فتوش','منسف','مقلوبه','مسخن','مجبوس','برياني','ايدام','سمبوسه','كبه','كباب','شيش طاووق','اوصال','مشاوي','ستيك','سوشي','رامن','تندوري','كنافه','لقيمات','بسبوسه','مشغول','ثريد','مفطح','حاشي','دجاج شوايه','مطبق مالح','براتا','كريب','وافل','بان كيك','اندومي']
+        },
+        {
+          prompt: 'اذكر 10 مشروبات ساخنة أو باردة',
+          answers: ['ماء','مويه','مياه','شاي','شاهي','قهوه','قهوة','قهوه عربيه','اسبريسو','لاتيه','كابتشينو','امريكانو','موكا','فلات وايت','ماتشا','هوت شوكلت','كاكاو','نسكافيه','كرك','شاي كرك','شاي اخضر','نعناع','يانسون','بابونج','زنجبيل','حليب','لبن','عصير','عصير برتقال','عصير تفاح','عصير مانجو','ليموناضه','ليمون بالنعناع','موهيتو','بيبسي','كولا','كوكاكولا','سبرايت','سفن اب','ميرندا','فانتا','ديو','ماونتن ديو','ريدبول','بايسون','كود رد','ايس تي','سموذي','ميلك شيك','قهوه بارده','ايس لاتيه','سبانش لاتيه','فرابتشينو','كركديه','تمر هندي','عرقسوس']
+        },
+        {
+          prompt: 'اذكر 10 أشياء في غرفة النوم',
+          answers: ['سرير','مرتبه','فراش','مخده','وساده','بطانيه','لحاف','مفرش','شرشف','دولاب','خزانه','كومودينه','تسريحه','مرايه','مراية','ستاره','ستارة','لمبه','اباجوره','مصباح','مكيف','سجاده','موكيت','تلفزيون','كرسي','مكتب','شاحن','جوال','ساعه','منبه','عطر','مشط','ملابس','بجامه','بطاقه','كتاب','قران','سله مهملات','علبه مناديل','شباك','نافذه','باب','مخده صغيره','خزنه','لوحه','فازا']
+        },
+        {
+          prompt: 'اذكر 10 رياضات عالمية',
+          answers: ['كره قدم','كوره قدم','قدم','كره سله','سله','كره طائره','طائره','تنس','تنس ارضي','تنس طاوله','بينج بونج','سباحه','جري','ركض','العاب قوى','ملاكمه','كاراتيه','تايكوندو','جودو','مصارعه','رفع اثقال','كمال اجسام','حديد','ركوب خيل','فروسيه','رمايه','قوس وسهم','قولف','جولف','بولينج','بلياردو','اسكواش','باديل','بادل','ركوب دراجات','دراجات','تزلج','تزحلق','جمباز','كرة يد','يد','بيسبول','رجبي','كريكيت','فورمولا','سباق سيارات','تسلق','تجديف','شطرنج']
+        },
+        {
+          prompt: 'اذكر 10 مهن أو وظائف',
+          answers: ['طبيب','دكتور','مهندس','معلم','استاذ','مدرس','محامي','قاضي','شرطي','ضابط','عسكري','جندي','طيار','مضيف','مضيفه','سائق','مبرمج','مطور','مصمم','محاسب','مدير','موظف','ممرض','ممرضه','صيدلي','طبيب اسنان','طباخ','شيف','خباز','حلاق','خياط','نجار','سباك','كهربائي','ميكانيكي','حداد','رسام','فنان','مصور','صحفي','اعلامي','مذيع','كاتب','شاعر','مترجم','لاعب','مدرب','حكم','صياد','مزارع','فلاح','تاجر','بائع','كاشير','حارس','رجل اطفاء','اسعاف']
+        },
+        {
+          prompt: 'اذكر 10 أشياء تلقاها في المدرسة أو الجامعة',
+          answers: ['سبوره','لوح','قلم','اقلام','قلم رصاص','قلم حبر','دفتر','كتاب','كتب','كرسي','طاوله','درج','حقيبه','شنطه','مسطره','ممحاه','مساحه','برايه','مقلمه','معلم','استاذ','دكتور','طالب','طلاب','مدير','فصل','قاعه','معمل','مختبر','مكتبه','ملعب','مقصف','كافتيريا','بروجكتر','كمبيوتر','لابتوب','ورقه','اوراق','ملزمه','ملف','دباسه','الة حاسبه','اله حاسبه','حاسبه','جدول','شهاده','اختبار','امتحان','ساعه','مكيف','باب','شباك','جرس','مسجد','ساحه','مويه']
+        }
       ];
+      const PROMPTS = CATEGORY_BANK.map(c => c.prompt);
       const TARGET_COUNT = 10;
       const ROUND_SEC = 60;
+
+
+      function cleanToken(s) {
+        let t = UtilsModule.normalizeArabic(String(s || '')).trim();
+        t = t.replace(/[\u064B-\u065F\u0670]/g, ''); // remove diacritics
+        t = t.replace(/^ال(?=[\u0600-\u06FFa-z0-9]{2,})/, ''); // strip leading 'ال'
+        t = t.replace(/\s+/g, ' ');
+        return t;
+      }
+
+      function isAnswerValidForPrompt(rawTxt, promptText) {
+        const cat = CATEGORY_BANK.find(c => c.prompt === promptText);
+        if (!cat) return false;
+        const userNorm = cleanToken(rawTxt);
+        if (userNorm.length < 2) return false;
+        // Exact match OR same normalized meaning (without 'ال') OR close substring for multi-word answers
+        return cat.answers.some(ans => {
+          const a = cleanToken(ans);
+          if (userNorm === a) return true;
+          if (userNorm.length >= 3 && a.length >= 3) {
+            if (a === 'ال' + userNorm || userNorm === 'ال' + a) return true;
+            // allow minor typo of 1 char for words >= 4 chars
+            if (Math.abs(userNorm.length - a.length) <= 1 && userNorm.length >= 4) {
+              let diff = 0;
+              const minL = Math.min(userNorm.length, a.length);
+              for (let i = 0; i < minL; i++) if (userNorm[i] !== a[i]) diff++;
+              if (diff + Math.abs(userNorm.length - a.length) <= 1) return true;
+            }
+          }
+          // allow space-separated phrase containing exact target word (e.g. 'كوب ماء' matches 'كوب')
+          const parts = userNorm.split(' ');
+          if (parts.length > 1 && parts.some(pt => pt === a)) return true;
+          return false;
+        });
+      }
       let iv = null, lastRoundId = '', handledWinRound = '';
       let myItems = [], currentState = null;
 
@@ -8908,10 +9388,19 @@
         if (!currentState || currentState.finished || myItems.length >= TARGET_COUNT) return;
         const txt = String(raw || '').trim();
         if (txt.length < 2) { UtilsModule.showToast('اكتب كلمة واضحة (حرفين على الأقل)'); return; }
-        const norm = UtilsModule.normalizeArabic(txt);
-        if (myItems.some(x => UtilsModule.normalizeArabic(x) === norm)) {
+        const norm = cleanToken(txt);
+        if (myItems.some(x => cleanToken(x) === norm)) {
           SoundFXModule.play('wrong');
           UtilsModule.showToast('مكررة! اكتب شيء جديد');
+          return;
+        }
+        if (!isAnswerValidForPrompt(txt, currentState.prompt)) {
+          SoundFXModule.play('wrong');
+          const inpErr = document.getElementById('list10Input');
+          if (inpErr) {
+            inpErr.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 220 });
+          }
+          UtilsModule.showToast('إجابة غير صحيحة لهذا التصنيف! جرّب إجابة ثانية');
           return;
         }
         myItems.push(txt);
@@ -8938,7 +9427,7 @@
             }
           });
         }
-        if (isWin) UtilsModule.showToast('أكملت الـ 10 أشياء وفزت بالجولة! +100 نقطة');
+        if (isWin) UtilsModule.showToast('أكملت الـ 10 أشياء وفزت بالجولة! +50 نقطة');
       }
 
       function init() {
@@ -9340,14 +9829,35 @@
       function runSimLoop(commitAfter) {
         if (raf) cancelAnimationFrame(raf);
         simActive = true;
+        let frames = 0;
+        const MAX_FRAMES = 420; // safety cap (~7s) so game can NEVER freeze
+        const finishSim = () => {
+          simActive = false;
+          raf = null;
+          if (commitAfter) {
+            commitShotResult();
+          } else {
+            // CRITICAL FIX: re-sync from latest room state so turn & striker unlock immediately on opponent phone!
+            shotInFlight = false;
+            const rm = RoomsModule.getRoom();
+            if (rm && rm.carromState) {
+              lastBoardKey = ''; // force striker/board refresh to authoritative state
+              syncFromRoom(rm);
+            }
+          }
+        };
         const loop = () => {
+          frames++;
           const still = stepPhysics();
           renderBoard();
-          if (still) {
+          if (still && frames < MAX_FRAMES) {
             raf = requestAnimationFrame(loop);
           } else {
-            simActive = false; raf = null;
-            if (commitAfter) commitShotResult();
+            // Zero out any tiny residual velocity on timeout
+            if (frames >= MAX_FRAMES) {
+              for (const p of simPieces) { if (p) { p.vx = 0; p.vy = 0; } }
+            }
+            finishSim();
           }
         };
         raf = requestAnimationFrame(loop);
@@ -9429,6 +9939,27 @@
         myTurnLocal = !finished && mySlotLocal === nextTurn;
         renderBoard();
 
+        // Notify opponent instantly via lightweight carromLive channel
+        try {
+          const _rm = RoomsModule.getRoom(), _me = AuthModule.getCurrentUser();
+          if (_rm && _me && window.FirebaseSyncModule) {
+            const _ref = window.FirebaseSyncModule.getDbRef('carromLive/' + _rm.code);
+            if (_ref) {
+              _ref.set({
+                kind: 'end',
+                roundId: state.roundId,
+                fromId: _me.email,
+                shotSeq: nextSeq,
+                turn: nextTurn,
+                p1Score, p2Score, queenOwner,
+                lastEventMsg: eventMsg,
+                pieces: snapPieces,
+                ts: Date.now()
+              });
+            }
+          }
+        } catch (e) {}
+
         RoomsModule.updateRoomState(rm => {
           if (!rm.carromState || rm.carromState.roundId !== state.roundId) return;
           rm.carromState.pieces = snapPieces;
@@ -9477,6 +10008,48 @@
             if (striker && typeof pkt.sx === 'number') { striker.x = pkt.sx; striker.y = pkt.sy; }
             remoteAim = null;
             if (!simActive) launchShot(pkt.vx, pkt.vy, true);
+          } else if (pkt.kind === 'end' && (pkt.shotSeq || 0) >= lastAppliedShotSeq) {
+            // Instant authoritative turn unlock on opponent device (no waiting for full room sync!)
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+            simActive = false;
+            shotInFlight = false;
+            remoteAim = null;
+            lastAppliedRoundId = pkt.roundId;
+            lastAppliedShotSeq = pkt.shotSeq || 0;
+            state.turn = pkt.turn;
+            state.shotSeq = pkt.shotSeq || 0;
+            if (typeof pkt.p1Score === 'number') state.p1Score = pkt.p1Score;
+            if (typeof pkt.p2Score === 'number') state.p2Score = pkt.p2Score;
+            if (typeof pkt.queenOwner === 'number') state.queenOwner = pkt.queenOwner;
+            if (typeof pkt.lastEventMsg === 'string') state.lastEventMsg = pkt.lastEventMsg;
+            if (Array.isArray(pkt.pieces)) {
+              state.pieces = pkt.pieces;
+              simPieces = pkt.pieces.map(p => ({ ...p, vx: 0, vy: 0 }));
+            }
+            const striker = simPieces.find(p => p && p.type === 'striker');
+            if (striker) {
+              striker.pocketed = false;
+              striker.y = state.turn === 1 ? (PLAY_MAX - 62) : (PLAY_MIN + 62);
+              striker.x = findNearestValidBaselineX(striker.x, striker.y, S / 2);
+              sliderX = striker.x;
+              const sl = document.getElementById('carromPosSlider');
+              if (sl) {
+                let pct = clamp((striker.x - 114) / (S - 228), 0, 1);
+                if (mySlotLocal === 2) pct = 1 - pct;
+                sl.value = String(pct * 64 + 18);
+              }
+            }
+            lastBoardKey = state.roundId + '|' + (state.shotSeq || 0);
+            myTurnLocal = !state.finished && mySlotLocal === state.turn;
+            document.getElementById('carromP1Score').textContent = String(state.p1Score || 0);
+            document.getElementById('carromP2Score').textContent = String(state.p2Score || 0);
+            document.getElementById('carromP1Box').classList.toggle('active-turn', state.turn === 1 && !state.finished);
+            document.getElementById('carromP2Box').classList.toggle('active-turn', state.turn === 2 && !state.finished);
+            document.getElementById('carromTurnText').textContent = state.finished ? 'انتهت' : (myTurnLocal ? 'دورك!' : ('دور ' + (state.turn === 1 ? state.p1Name : state.p2Name)));
+            document.getElementById('carromStatusPill').textContent = state.lastEventMsg
+              ? state.lastEventMsg
+              : (myTurnLocal ? 'اسحب للخلف على السترايكر للتسديد • حرّك الشريط لتعديل المكان' : 'شاهد تسديدة الخصم مباشرة...');
+            renderBoard();
           } else if (pkt.kind === 'pos' && !simActive && !myTurnLocal) {
             const striker = simPieces.find(p => p && p.type === 'striker');
             if (striker && typeof pkt.x === 'number') { striker.x = pkt.x; striker.y = pkt.y; }
@@ -9500,6 +10073,7 @@
           // Ignore stale Firebase snapshot so turn never reverts back!
           return;
         } else {
+          if ((incoming.shotSeq || 0) > lastAppliedShotSeq) shotInFlight = false;
           lastAppliedShotSeq = incoming.shotSeq || 0;
         }
         state = incoming;
@@ -9784,7 +10358,55 @@
     /* ████████  نهاية JS لعبة 10: كيرم  →  games/game-carrom.js  ████████ */
     /* ========================================================================== */
 
+    /* ---- وضع التركيز أثناء اللعب (FocusModeModule) ---- */
+    const FocusModeModule = (function () {
+      let enabled = false;
+      function hasActiveGamePanel() {
+        const box = document.getElementById('roomActiveBox');
+        if (!box || box.classList.contains('hidden-view')) return false;
+        const ids = ['drawGamePanel','triviaGamePanel','wordsGamePanel','memoryGamePanel','xoGamePanel','spyGamePanel','reactionGamePanel','mathGamePanel','list10GamePanel','carromGamePanel','balootGamePanel'];
+        return ids.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden-view');
+        });
+      }
+      function set(on) {
+        enabled = !!on;
+        document.body.classList.toggle('focus-game-mode', enabled);
+        const btn = document.getElementById('focusModeToggleBtn');
+        if (btn) {
+          btn.querySelector('span').textContent = enabled ? 'إنهاء التركيز' : 'وضع التركيز';
+          btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        }
+        if (enabled) window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      function toggle() {
+        if (!enabled && !hasActiveGamePanel()) {
+          UtilsModule.showToast('اختر لعبة أولاً لتفعيل وضع التركيز');
+          return;
+        }
+        set(!enabled);
+        SoundFXModule.play('tap');
+        UtilsModule.showToast(enabled ? 'تم تفعيل وضع التركيز' : 'تم إلغاء وضع التركيز');
+      }
+      function init() {
+        document.getElementById('focusModeToggleBtn')?.addEventListener('click', toggle);
+        document.getElementById('focusModeExitBtn')?.addEventListener('click', () => {
+          set(false);
+          SoundFXModule.play('tap');
+          UtilsModule.showToast('تم إلغاء وضع التركيز');
+        });
+        document.getElementById('leaveRoomBtn')?.addEventListener('click', () => set(false));
+        document.getElementById('switchGameTopBtn')?.addEventListener('click', () => set(false));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && enabled) set(false);
+        });
+      }
+      return { init, set, toggle, isActive: () => enabled };
+    })();
+
     ThemeModule.init();
+    FocusModeModule.init();
     SoundFXModule.init();
     StatsProgressModule.init();
     RoomReactionsModule.init();
@@ -9793,7 +10415,659 @@
     ReactionGameModule.init();
     MathGameModule.init();
     List10GameModule.init();
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 11: بلوت (BalootGameModule)  ████████ */
+    /* ========================================================================== */
+    const BalootGameModule = (function () {
+      const SUITS = ['s', 'h', 'd', 'c'];
+      const SUIT_SYM = { s: '♠', h: '♥', d: '♦', c: '♣' };
+      const SUIT_NAME = { s: 'سبيت', h: 'هاص', d: 'ديمن', c: 'شيريا' };
+      const SUIT_RED = { h: true, d: true, s: false, c: false };
+      const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+      const SEQ_ORDER = { '7': 0, '8': 1, '9': 2, '10': 3, 'J': 4, 'Q': 5, 'K': 6, 'A': 7 };
+      const SUN_ORDER = { '7': 0, '8': 1, '9': 2, 'J': 3, 'Q': 4, 'K': 5, '10': 6, 'A': 7 };
+      const HOKUM_ORDER = { '7': 0, '8': 1, 'Q': 2, 'K': 3, '10': 4, 'A': 5, '9': 6, 'J': 7 };
+      const SUN_PTS = { '7': 0, '8': 0, '9': 0, 'J': 2, 'Q': 3, 'K': 4, '10': 10, 'A': 11 };
+      const HOKUM_PTS = { '7': 0, '8': 0, 'Q': 3, 'K': 4, '10': 10, 'A': 11, '9': 14, 'J': 20 };
+      const AI_KEY = 'fikra_baloot_ai_v1';
+      const AI_TIERS = ['مبتدئ', 'هاوي', 'متمرس', 'محترف', 'أسطورة'];
+      const BOT_NAMES = ['فهد (بوت)', 'سلمان (بوت)', 'نواف (بوت)', 'خالد (بوت)'];
+      const TARGET_SCORE = 152;
+
+      let state = null;
+      let botTimer = null;
+      let selectedBotCount = 3;
+      let showSuitPicker = false;
+
+      function loadAiProfile() {
+        const p = UtilsModule.readStorage(AI_KEY, { wins: 0, losses: 0, rating: 100 });
+        return (p && typeof p === 'object') ? p : { wins: 0, losses: 0, rating: 100 };
+      }
+      function saveAiProfile(p) { UtilsModule.writeStorage(AI_KEY, p); }
+      function getAiLevel() {
+        const p = loadAiProfile();
+        const score = (p.wins || 0) * 18 - (p.losses || 0) * 5 + Math.floor(((p.rating || 100) - 100) / 25);
+        return Math.max(1, Math.min(5, 1 + Math.floor(Math.max(0, score) / 22)));
+      }
+      function recordAiMatch(playerWon, margin) {
+        const p = loadAiProfile();
+        if (playerWon) { p.wins = (p.wins || 0) + 1; p.rating = Math.min(400, (p.rating || 100) + 18 + Math.min(12, Math.floor((margin || 0) / 10))); }
+        else { p.losses = (p.losses || 0) + 1; p.rating = Math.max(80, (p.rating || 100) - 6); }
+        saveAiProfile(p);
+      }
+
+      function makeDeck() {
+        const d = [];
+        for (const s of SUITS) for (const r of RANKS) d.push({ s, r, id: s + r });
+        for (let i = d.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = d[i]; d[i] = d[j]; d[j] = t;
+        }
+        return d;
+      }
+
+      function cardRankStrength(card, gameType, trumpSuit) {
+        if (gameType === 'hokum' && card.s === trumpSuit) return 100 + HOKUM_ORDER[card.r];
+        return SUN_ORDER[card.r];
+      }
+      function cardPoints(card, gameType, trumpSuit) {
+        if (gameType === 'hokum' && card.s === trumpSuit) return HOKUM_PTS[card.r];
+        return SUN_PTS[card.r];
+      }
+      function trickWinner(trick, gameType, trumpSuit) {
+        if (!trick || !trick.length) return -1;
+        const ledSuit = trick[0].card.s;
+        let best = trick[0];
+        for (let i = 1; i < trick.length; i++) {
+          const cur = trick[i];
+          const bestIsTrump = gameType === 'hokum' && best.card.s === trumpSuit;
+          const curIsTrump = gameType === 'hokum' && cur.card.s === trumpSuit;
+          if (curIsTrump && !bestIsTrump) { best = cur; continue; }
+          if (curIsTrump && bestIsTrump) {
+            if (HOKUM_ORDER[cur.card.r] > HOKUM_ORDER[best.card.r]) best = cur;
+            continue;
+          }
+          if (!bestIsTrump && cur.card.s === ledSuit && best.card.s === ledSuit) {
+            if (SUN_ORDER[cur.card.r] > SUN_ORDER[best.card.r]) best = cur;
+          }
+        }
+        return best.seat;
+      }
+
+      function sortHand(hand, gameType, trumpSuit) {
+        return (hand || []).slice().sort((a, b) => {
+          if (a.s !== b.s) {
+            if (gameType === 'hokum' && trumpSuit) {
+              if (a.s === trumpSuit) return -1;
+              if (b.s === trumpSuit) return 1;
+            }
+            return SUITS.indexOf(a.s) - SUITS.indexOf(b.s);
+          }
+          return cardRankStrength(b, gameType, trumpSuit) - cardRankStrength(a, gameType, trumpSuit);
+        });
+      }
+
+      function detectProjects(hand, gameType, trumpSuit) {
+        const res = [];
+        const bySuit = { s: [], h: [], d: [], c: [] };
+        const byRank = {};
+        for (const c of hand) {
+          bySuit[c.s].push(c);
+          byRank[c.r] = (byRank[c.r] || 0) + 1;
+        }
+        for (const s of SUITS) {
+          const arr = bySuit[s].slice().sort((a, b) => SEQ_ORDER[a.r] - SEQ_ORDER[b.r]);
+          let run = arr.length ? [arr[0]] : [];
+          const flush = () => {
+            if (run.length >= 5) res.push({ type: 'مية', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: SEQ_ORDER[run[run.length - 1].r] });
+            else if (run.length === 4) res.push({ type: 'خمسين', pts: gameType === 'sun' ? 10 : 5, rank: 2, hi: SEQ_ORDER[run[run.length - 1].r] });
+            else if (run.length === 3) res.push({ type: 'سرى', pts: gameType === 'sun' ? 4 : 2, rank: 1, hi: SEQ_ORDER[run[run.length - 1].r] });
+          };
+          for (let i = 1; i < arr.length; i++) {
+            if (SEQ_ORDER[arr[i].r] === SEQ_ORDER[arr[i - 1].r] + 1) run.push(arr[i]);
+            else { flush(); run = [arr[i]]; }
+          }
+          flush();
+        }
+        for (const r of ['A', 'K', 'Q', 'J', '10']) {
+          if ((byRank[r] || 0) === 4) {
+            if (r === 'A' && gameType === 'sun') res.push({ type: 'أربعمية', pts: 40, rank: 4, hi: 99 });
+            else res.push({ type: 'مية', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: 50 + SEQ_ORDER[r] });
+          }
+        }
+        const hasBaloot = gameType === 'hokum' && trumpSuit &&
+          hand.some(c => c.s === trumpSuit && c.r === 'K') &&
+          hand.some(c => c.s === trumpSuit && c.r === 'Q');
+        return { projects: res, hasBaloot };
+      }
+
+      function bestProject(list) {
+        if (!list || !list.length) return null;
+        return list.slice().sort((a, b) => (b.rank - a.rank) || (b.hi - a.hi))[0];
+      }
+
+      function getLegalCards(hand, trick, gameType, trumpSuit, seat) {
+        if (!trick || !trick.length) return hand.slice();
+        const ledSuit = trick[0].card.s;
+        const follow = hand.filter(c => c.s === ledSuit);
+        if (follow.length) {
+          if (gameType === 'hokum' && ledSuit === trumpSuit) {
+            const maxT = Math.max(...trick.filter(t => t.card.s === trumpSuit).map(t => HOKUM_ORDER[t.card.r]));
+            const higher = follow.filter(c => HOKUM_ORDER[c.r] > maxT);
+            if (higher.length) return higher;
+          }
+          return follow;
+        }
+        if (gameType === 'hokum') {
+          const curWinSeat = trickWinner(trick, gameType, trumpSuit);
+          const partnerWinning = (curWinSeat % 2) === (seat % 2);
+          const trumps = hand.filter(c => c.s === trumpSuit);
+          if (!partnerWinning && trumps.length) {
+            const playedTrumps = trick.filter(t => t.card.s === trumpSuit);
+            if (playedTrumps.length) {
+              const maxT = Math.max(...playedTrumps.map(t => HOKUM_ORDER[t.card.r]));
+              const over = trumps.filter(c => HOKUM_ORDER[c.r] > maxT);
+              if (over.length) return over;
+            }
+            return trumps;
+          }
+        }
+        return hand.slice();
+      }
+
+      function buildSeats(players, botCount) {
+        const list = Array.isArray(players) ? players.filter(Boolean) : [];
+        const bCount = Math.max(0, Math.min(3, typeof botCount === 'number' ? botCount : selectedBotCount));
+        const humanSlots = Math.max(1, 4 - bCount);
+        const seats = [];
+        for (let i = 0; i < 4; i++) {
+          if (i < humanSlots && list[i]) seats.push({ id: list[i].id, name: list[i].name || ('لاعب ' + (i + 1)), isBot: false });
+          else seats.push({ id: 'bot_' + i, name: BOT_NAMES[i] || ('بوت ' + (i + 1)), isBot: true });
+        }
+        return seats;
+      }
+
+      function createRound(prevState, players, botCount) {
+        const dealer = prevState ? ((prevState.dealer + 1) % 4) : 0;
+        const deck = makeDeck();
+        const hands = [[], [], [], []];
+        for (let r = 0; r < 5; r++) {
+          for (let s = 0; s < 4; s++) hands[(dealer + 1 + s) % 4].push(deck.pop());
+        }
+        const floorCard = deck.pop();
+        const seats = prevState && prevState.seats ? prevState.seats : buildSeats(players, botCount);
+        return {
+          roundId: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          roundNum: prevState ? ((prevState.roundNum || 1) + 1) : 1,
+          phase: 'bidding',
+          bidRound: 1,
+          dealer,
+          turn: (dealer + 1) % 4,
+          passCount: 0,
+          floorCard,
+          deck,
+          hands,
+          seats,
+          gameType: '',
+          trumpSuit: '',
+          buyerSeat: -1,
+          multiplier: 1,
+          qahwa: false,
+          bidsText: ['', '', '', ''],
+          trick: [],
+          trickCount: 0,
+          abnatUs: 0,
+          abnatThem: 0,
+          tricksUs: 0,
+          tricksThem: 0,
+          projects: [[], [], [], []],
+          declaredProjects: [null, null, null, null],
+          balootOwnerTeam: -1,
+          balootAnnounced: false,
+          scoreUs: prevState ? (prevState.scoreUs || 0) : 0,
+          scoreThem: prevState ? (prevState.scoreThem || 0) : 0,
+          lastSummary: '',
+          statusMsg: 'دور المزايدة والشراء...'
+        };
+      }
+
+      function createState(players, botCount) {
+        return createRound(null, players, botCount);
+      }
+
+      function evaluateHandScore(hand, mode, suit) {
+        let sc = 0;
+        for (const c of hand) {
+          sc += cardPoints(c, mode, suit);
+          if (mode === 'hokum' && c.s === suit) {
+            if (c.r === 'J') sc += 8;
+            if (c.r === '9') sc += 6;
+            sc += 2;
+          }
+          if (mode === 'sun' && c.r === 'A') sc += 5;
+        }
+        return sc;
+      }
+
+      function completeDeal(buyerSeat, gameType, trumpSuit) {
+        state.buyerSeat = buyerSeat;
+        state.gameType = gameType;
+        state.trumpSuit = gameType === 'hokum' ? trumpSuit : '';
+        state.hands[buyerSeat].push(state.floorCard);
+        for (let i = 0; i < 2; i++) if (state.deck.length) state.hands[buyerSeat].push(state.deck.pop());
+        for (let s = 0; s < 4; s++) {
+          if (s === buyerSeat) continue;
+          for (let i = 0; i < 3; i++) if (state.deck.length) state.hands[s].push(state.deck.pop());
+        }
+        for (let s = 0; s < 4; s++) {
+          state.hands[s] = sortHand(state.hands[s], gameType, state.trumpSuit);
+          const det = detectProjects(state.hands[s], gameType, state.trumpSuit);
+          state.projects[s] = det.projects;
+          if (det.hasBaloot) state.balootOwnerTeam = s % 2;
+          if (state.seats[s].isBot && det.projects.length) state.declaredProjects[s] = bestProject(det.projects);
+        }
+        state.phase = 'play';
+        state.turn = (state.dealer + 1) % 4;
+        state.trick = [];
+        state.trickCount = 0;
+        const lbl = gameType === 'sun' ? 'صن' : ('حكم ' + SUIT_SYM[trumpSuit]);
+        state.statusMsg = 'اشترى ' + state.seats[buyerSeat].name + ' (' + lbl + ') — بداية اللعب!';
+        SoundFXModule.play('go');
+      }
+
+      function applyBid(seat, action, suitChoice) {
+        if (!state || state.phase !== 'bidding' || state.turn !== seat) return;
+        if (action === 'sun') {
+          state.bidsText[seat] = 'صن';
+          completeDeal(seat, 'sun', '');
+        } else if (action === 'hokum') {
+          const st = state.bidRound === 1 ? state.floorCard.s : (suitChoice || SUITS.find(x => x !== state.floorCard.s));
+          state.bidsText[seat] = 'حكم ' + SUIT_SYM[st];
+          completeDeal(seat, 'hokum', st);
+        } else {
+          state.bidsText[seat] = state.bidRound === 1 ? 'بس' : 'ولا';
+          state.passCount++;
+          if (state.passCount >= 4) {
+            if (state.bidRound === 1) {
+              state.bidRound = 2; state.passCount = 0;
+              state.turn = (state.dealer + 1) % 4;
+              state.bidsText = ['', '', '', ''];
+              state.statusMsg = 'الدورة الثانية — حكم ثاني بلون آخر أو صن أو ولا';
+            } else {
+              UtilsModule.showToast('الكل مرّر — إعادة توزيع الورق');
+              state = createRound(state, null, selectedBotCount);
+              state.statusMsg = 'تمت إعادة التوزيع — ابدأ المزايدة';
+            }
+          } else {
+            state.turn = (seat + 1) % 4;
+            state.statusMsg = 'دور ' + state.seats[state.turn].name + ' في المزايدة';
+          }
+        }
+        syncAndRender();
+      }
+
+      function applyDouble(seat, level) {
+        if (!state || state.phase !== 'play' || state.trickCount > 0 || state.trick.length > 0) return;
+        if (level === 2 && state.multiplier < 2) { state.multiplier = 2; state.bidsText[seat] = 'دبل ×2'; }
+        else if (level === 3 && state.gameType === 'hokum' && state.multiplier === 2) { state.multiplier = 3; state.bidsText[seat] = 'ثري ×3'; }
+        else if (level === 4 && state.gameType === 'hokum' && state.multiplier === 3) { state.multiplier = 4; state.bidsText[seat] = 'فور ×4'; }
+        SoundFXModule.play('tap');
+        syncAndRender();
+      }
+
+      function declareMyProject() {
+        if (!state || state.phase !== 'play' || state.trickCount > 0) return;
+        const best = bestProject(state.projects[0]);
+        if (!best) { UtilsModule.showToast('ما عندك مشروع في يدك حالياً'); return; }
+        state.declaredProjects[0] = best;
+        state.bidsText[0] = best.type + '!';
+        SoundFXModule.play('win');
+        UtilsModule.showToast('أعلنت مشروع: ' + best.type + ' (+' + best.pts + ')');
+        syncAndRender();
+      }
+
+      function playCard(seat, cardId) {
+        if (!state || state.phase !== 'play' || state.turn !== seat) return;
+        const hand = state.hands[seat];
+        const card = hand.find(c => c.id === cardId);
+        if (!card) return;
+        const legal = getLegalCards(hand, state.trick, state.gameType, state.trumpSuit, seat);
+        if (!legal.some(c => c.id === card.id)) {
+          SoundFXModule.play('wrong');
+          UtilsModule.showToast(state.gameType === 'hokum' ? 'التزم باللون أو اقطع بحكم!' : 'يجب اتباع لون الورقة الأولى');
+          return;
+        }
+        state.hands[seat] = hand.filter(c => c.id !== cardId);
+        state.trick.push({ seat, card });
+        SoundFXModule.play('tap');
+
+        if (state.gameType === 'hokum' && state.balootOwnerTeam === (seat % 2) && !state.balootAnnounced &&
+            card.s === state.trumpSuit && (card.r === 'K' || card.r === 'Q')) {
+          state.balootAnnounced = true;
+          state.bidsText[seat] = 'بلوت!';
+          UtilsModule.showToast('بلوت! (+2 نقطة عند الحساب)');
+        }
+
+        if (state.trick.length < 4) {
+          state.turn = (seat + 1) % 4;
+          state.statusMsg = 'دور ' + state.seats[state.turn].name;
+          syncAndRender();
+          return;
+        }
+
+        const winSeat = trickWinner(state.trick, state.gameType, state.trumpSuit);
+        let pts = 0;
+        for (const t of state.trick) pts += cardPoints(t.card, state.gameType, state.trumpSuit);
+        const isLast = state.trickCount === 7;
+        if (isLast) pts += 10;
+
+        state.statusMsg = 'الأكلة لـ ' + state.seats[winSeat].name + ' (+' + pts + ' بنط' + (isLast ? ' مع الأرض' : '') + ')';
+        renderUI();
+        clearTimeout(botTimer);
+        botTimer = setTimeout(() => {
+          if (!state || state.phase !== 'play') return;
+          if (winSeat % 2 === 0) { state.abnatUs += pts; state.tricksUs++; }
+          else { state.abnatThem += pts; state.tricksThem++; }
+          state.trick = [];
+          state.trickCount++;
+          state.turn = winSeat;
+          if (state.trickCount >= 8) finishRound();
+          else syncAndRender();
+        }, 720);
+      }
+
+      function finishRound() {
+        const isSun = state.gameType === 'sun';
+        const buyerTeam = state.buyerSeat % 2;
+        const pUs = bestProject(state.declaredProjects.filter((p, i) => p && i % 2 === 0));
+        const pThem = bestProject(state.declaredProjects.filter((p, i) => p && i % 2 === 1));
+        let projUs = 0, projThem = 0;
+        if (pUs && (!pThem || pUs.rank > pThem.rank || (pUs.rank === pThem.rank && pUs.hi >= pThem.hi))) projUs = pUs.pts;
+        else if (pThem) projThem = pThem.pts;
+
+        const balootUs = state.balootAnnounced && state.balootOwnerTeam === 0 ? 2 : 0;
+        const balootThem = state.balootAnnounced && state.balootOwnerTeam === 1 ? 2 : 0;
+
+        const conv = (abnat) => isSun ? Math.round((abnat * 2) / 10) : Math.round(abnat / 10);
+        let rndUs = 0, rndThem = 0, note = '';
+
+        if (state.tricksUs === 8) {
+          rndUs = (isSun ? 44 : 25) + projUs + balootUs;
+          rndThem = balootThem;
+          note = 'كبوت لنا! 🔥';
+        } else if (state.tricksThem === 8) {
+          rndThem = (isSun ? 44 : 25) + projThem + balootThem;
+          rndUs = balootUs;
+          note = 'كبوت لهم!';
+        } else {
+          const totalUs = conv(state.abnatUs) + projUs;
+          const totalThem = conv(state.abnatThem) + projThem;
+          const fullBase = isSun ? 26 : 16;
+          if (buyerTeam === 0 && totalUs < totalThem) {
+            rndThem = fullBase + projUs + projThem + balootThem;
+            rndUs = balootUs;
+            note = 'خسارة على فريقنا! النقاط للخصم';
+          } else if (buyerTeam === 1 && totalThem < totalUs) {
+            rndUs = fullBase + projUs + projThem + balootUs;
+            rndThem = balootThem;
+            note = 'خسارة على الخصم! النقاط لنا';
+          } else {
+            rndUs = totalUs + balootUs;
+            rndThem = totalThem + balootThem;
+            note = 'لنا ' + totalUs + ' • لهم ' + totalThem;
+          }
+        }
+
+        const mult = state.multiplier || 1;
+        state.scoreUs += (rndUs - balootUs) * mult + balootUs;
+        state.scoreThem += (rndThem - balootThem) * mult + balootThem;
+        if (mult > 1) note += ' (×' + mult + ')';
+
+        state.lastSummary = note;
+        if (state.scoreUs >= TARGET_SCORE || state.scoreThem >= TARGET_SCORE) {
+          state.phase = 'matchEnd';
+          const weWon = state.scoreUs >= state.scoreThem;
+          recordAiMatch(weWon, Math.abs(state.scoreUs - state.scoreThem));
+          if (weWon) {
+            SoundFXModule.play('win');
+            const self = RoomsModule.getSelf();
+            if (self) RoomsModule.addScore(self.id, 50);
+          } else {
+            SoundFXModule.play('wrong');
+          }
+        } else {
+          state.phase = 'roundEnd';
+          SoundFXModule.play(rndUs >= rndThem ? 'win' : 'tap');
+        }
+        syncAndRender();
+      }
+
+      function botChooseBid(seat) {
+        const lvl = getAiLevel();
+        const hand = state.hands[seat];
+        const sunScore = evaluateHandScore(hand, 'sun', '');
+        const floorSuit = state.floorCard.s;
+        const hokumScore = evaluateHandScore(hand, 'hokum', floorSuit);
+        const noise = (5 - lvl) * 5;
+        const sunTh = 42 + (Math.random() * noise - noise / 2);
+        const hokTh = 34 + (Math.random() * noise - noise / 2);
+        if (sunScore >= sunTh) return { action: 'sun' };
+        if (state.bidRound === 1) return hokumScore >= hokTh ? { action: 'hokum', suit: floorSuit } : { action: 'pass' };
+        let bestS = '', bestV = -1;
+        for (const s of SUITS) {
+          if (s === floorSuit) continue;
+          const v = evaluateHandScore(hand, 'hokum', s);
+          if (v > bestV) { bestV = v; bestS = s; }
+        }
+        return bestV >= hokTh + 2 ? { action: 'hokum', suit: bestS } : { action: 'pass' };
+      }
+
+      function botChooseCard(seat) {
+        const lvl = getAiLevel();
+        const hand = state.hands[seat];
+        const legal = getLegalCards(hand, state.trick, state.gameType, state.trumpSuit, seat);
+        if (legal.length === 1) return legal[0];
+        if (lvl <= 1 && Math.random() < 0.35) return legal[Math.floor(Math.random() * legal.length)];
+        const sorted = legal.slice().sort((a, b) => cardRankStrength(b, state.gameType, state.trumpSuit) - cardRankStrength(a, state.gameType, state.trumpSuit));
+        if (!state.trick.length) return sorted[0];
+        const curWin = trickWinner(state.trick, state.gameType, state.trumpSuit);
+        if ((curWin % 2) === (seat % 2)) {
+          if (lvl >= 3) return legal.slice().sort((a, b) => cardPoints(b, state.gameType, state.trumpSuit) - cardPoints(a, state.gameType, state.trumpSuit))[0];
+          return sorted[sorted.length - 1];
+        }
+        const winningCards = legal.filter(c => trickWinner(state.trick.concat([{ seat, card: c }]), state.gameType, state.trumpSuit) === seat);
+        if (winningCards.length) return winningCards.sort((a, b) => cardRankStrength(a, state.gameType, state.trumpSuit) - cardRankStrength(b, state.gameType, state.trumpSuit))[0];
+        return legal.slice().sort((a, b) => cardPoints(a, state.gameType, state.trumpSuit) - cardPoints(b, state.gameType, state.trumpSuit))[0];
+      }
+
+      function maybeRunBot() {
+        clearTimeout(botTimer);
+        if (!state || (state.phase !== 'bidding' && state.phase !== 'play')) return;
+        const cur = state.seats[state.turn];
+        if (!cur || !cur.isBot) return;
+        botTimer = setTimeout(() => {
+          if (!state) return;
+          if (state.phase === 'bidding') {
+            const b = botChooseBid(state.turn);
+            applyBid(state.turn, b.action, b.suit);
+          } else if (state.phase === 'play') {
+            const c = botChooseCard(state.turn);
+            if (c) playCard(state.turn, c.id);
+          }
+        }, 520);
+      }
+
+      function renderCardEl(card, opts) {
+        opts = opts || {};
+        const div = document.createElement('div');
+        div.className = 'b-card' + (SUIT_RED[card.s] ? ' red' : '') + (opts.lg ? ' lg' : '') + (opts.legal ? ' legal' : '') + (opts.illegal ? ' illegal' : '');
+        div.innerHTML = '<div class="b-corner"><span>' + card.r + '</span><span>' + SUIT_SYM[card.s] + '</span></div><div class="b-center">' + SUIT_SYM[card.s] + '</div>';
+        if (opts.onClick) div.addEventListener('click', opts.onClick);
+        return div;
+      }
+
+      function renderUI() {
+        if (!state) return;
+        const aiLvl = getAiLevel();
+        const aiBadge = document.getElementById('balootAiLevelBadge');
+        if (aiBadge) aiBadge.textContent = 'ذكاء البوت: ' + aiLvl + '/5 (' + AI_TIERS[aiLvl - 1] + ')';
+        document.getElementById('balootScoreUs').textContent = String(state.scoreUs || 0);
+        document.getElementById('balootScoreThem').textContent = String(state.scoreThem || 0);
+        const cChip = document.getElementById('balootContractChip');
+        if (state.gameType) {
+          cChip.textContent = (state.gameType === 'sun' ? 'صن' : ('حكم ' + SUIT_SYM[state.trumpSuit])) + (state.multiplier > 1 ? (' ×' + state.multiplier) : '');
+        } else {
+          cChip.textContent = 'الدورة ' + state.bidRound + ' من المزايدة';
+        }
+        for (let s = 1; s <= 3; s++) {
+          const tag = document.getElementById('balootSeatTag' + s);
+          const nm = document.getElementById('balootSeatName' + s);
+          const dl = document.getElementById('balootDealer' + s);
+          const bb = document.getElementById('balootBidBubble' + s);
+          if (nm) nm.textContent = state.seats[s].name;
+          if (tag) tag.classList.toggle('is-turn', (state.phase === 'bidding' || state.phase === 'play') && state.turn === s);
+          if (dl) dl.classList.toggle('hidden-view', state.dealer !== s);
+          if (bb) {
+            if (state.bidsText[s]) { bb.textContent = state.bidsText[s]; bb.classList.remove('hidden-view'); }
+            else bb.classList.add('hidden-view');
+          }
+        }
+        document.getElementById('balootStatusLine').textContent = state.statusMsg || '';
+        for (let s = 0; s < 4; s++) {
+          const slot = document.getElementById('balootTrickSlot' + s);
+          if (slot) slot.innerHTML = '';
+        }
+        const center = document.getElementById('balootTrickCenter');
+        if (center) {
+          center.innerHTML = '';
+          if (state.phase === 'bidding' && state.floorCard) center.appendChild(renderCardEl(state.floorCard, { lg: true }));
+        }
+        if (state.phase === 'play' && state.trick && state.trick.length) {
+          state.trick.forEach(t => {
+            const slot = document.getElementById('balootTrickSlot' + t.seat);
+            if (slot) slot.appendChild(renderCardEl(t.card, {}));
+          });
+        }
+        const handEl = document.getElementById('balootMyHand');
+        handEl.innerHTML = '';
+        const myTurnPlay = state.phase === 'play' && state.turn === 0;
+        const legalIds = new Set(myTurnPlay ? getLegalCards(state.hands[0], state.trick, state.gameType, state.trumpSuit, 0).map(c => c.id) : []);
+        state.hands[0].forEach(c => {
+          const isLegal = myTurnPlay && legalIds.has(c.id);
+          handEl.appendChild(renderCardEl(c, { legal: isLegal, illegal: myTurnPlay && !isLegal, onClick: myTurnPlay ? () => playCard(0, c.id) : null }));
+        });
+        const dock = document.getElementById('balootActionsDock');
+        dock.innerHTML = '';
+        if (state.phase === 'bidding' && state.turn === 0) {
+          const btnSun = document.createElement('button');
+          btnSun.type = 'button'; btnSun.className = 'baloot-act-btn sun'; btnSun.textContent = 'صن';
+          btnSun.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'sun'); });
+          dock.appendChild(btnSun);
+
+          const btnHok = document.createElement('button');
+          btnHok.type = 'button'; btnHok.className = 'baloot-act-btn hokum';
+          btnHok.textContent = state.bidRound === 1 ? ('حكم ' + SUIT_SYM[state.floorCard.s]) : 'حكم ثاني';
+          btnHok.addEventListener('click', () => {
+            if (state.bidRound === 1) applyBid(0, 'hokum', state.floorCard.s);
+            else { showSuitPicker = !showSuitPicker; renderUI(); }
+          });
+          dock.appendChild(btnHok);
+
+          const btnPass = document.createElement('button');
+          btnPass.type = 'button'; btnPass.className = 'baloot-act-btn';
+          btnPass.textContent = state.bidRound === 1 ? 'بس' : 'ولا';
+          btnPass.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'pass'); });
+          dock.appendChild(btnPass);
+
+          if (showSuitPicker && state.bidRound === 2) {
+            const sp = document.createElement('div'); sp.className = 'baloot-suit-picker';
+            SUITS.filter(s => s !== state.floorCard.s).forEach(s => {
+              const sb = document.createElement('button');
+              sb.type = 'button'; sb.className = 'baloot-suit-btn' + (SUIT_RED[s] ? ' red' : '');
+              sb.textContent = SUIT_SYM[s]; sb.title = SUIT_NAME[s];
+              sb.addEventListener('click', () => { showSuitPicker = false; applyBid(0, 'hokum', s); });
+              sp.appendChild(sb);
+            });
+            dock.appendChild(sp);
+          }
+        } else if (state.phase === 'play') {
+          if (state.trickCount === 0 && !state.declaredProjects[0] && state.projects[0] && state.projects[0].length) {
+            const bp = document.createElement('button');
+            bp.type = 'button'; bp.className = 'baloot-act-btn proj';
+            bp.textContent = 'كشف ' + bestProject(state.projects[0]).type;
+            bp.addEventListener('click', declareMyProject);
+            dock.appendChild(bp);
+          }
+          if (state.trickCount === 0 && state.trick.length === 0 && state.buyerSeat % 2 !== 0 && state.multiplier < 4) {
+            const bd = document.createElement('button');
+            bd.type = 'button'; bd.className = 'baloot-act-btn dbl';
+            const nextM = state.multiplier === 1 ? 2 : (state.multiplier === 2 ? 3 : 4);
+            bd.textContent = nextM === 2 ? 'دبل ×2' : (nextM === 3 ? 'ثري ×3' : 'فور ×4');
+            bd.addEventListener('click', () => applyDouble(0, nextM));
+            dock.appendChild(bd);
+          }
+          if (!dock.children.length) {
+            const info = document.createElement('div');
+            info.style.cssText = 'color:#e2e8f0;font-size:12px;font-weight:700;padding:4px 8px;';
+            info.textContent = state.turn === 0 ? 'دورك — اضغط على ورقة مضاءة للعب' : ('دور ' + state.seats[state.turn].name + '...');
+            dock.appendChild(info);
+          }
+        }
+        const endBanner = document.getElementById('balootEndBanner');
+        if (state.phase === 'roundEnd' || state.phase === 'matchEnd') {
+          endBanner.classList.remove('hidden-view');
+          const isMatch = state.phase === 'matchEnd';
+          const weWon = state.scoreUs >= state.scoreThem;
+          document.getElementById('balootEndTitle').textContent = isMatch
+            ? (weWon ? 'مبروك! فزت بالصكة (+50 نقطة)' : 'انتهت الصكة — فاز الفريق الثاني')
+            : ('انتهت الجولة ' + state.roundNum);
+          document.getElementById('balootEndSub').textContent = state.lastSummary + ' • النتيجة: لنا ' + state.scoreUs + ' - لهم ' + state.scoreThem;
+          document.getElementById('balootNextRoundBtn').textContent = isMatch ? 'صكة جديدة' : 'الجولة التالية';
+        } else {
+          endBanner.classList.add('hidden-view');
+        }
+      }
+
+      function syncAndRender() { renderUI(); maybeRunBot(); }
+      function syncFromRoom(room) {
+        if (!state) state = (room && room.balootState) ? room.balootState : createState(room ? room.players : [], selectedBotCount);
+        syncAndRender();
+      }
+      function stop() { clearTimeout(botTimer); botTimer = null; }
+      function init() {
+        document.querySelectorAll('#balootBotCountRow .baloot-bot-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedBotCount = Number(btn.dataset.bots);
+            document.querySelectorAll('#balootBotCountRow .baloot-bot-pill').forEach(b => b.classList.toggle('active', b === btn));
+            const rm = RoomsModule.getRoom();
+            state = createState(rm ? rm.players : [], selectedBotCount);
+            syncAndRender();
+            UtilsModule.showToast('تم ضبط عدد البوتات إلى: ' + selectedBotCount);
+          });
+        });
+        document.getElementById('balootNewMatchBtn')?.addEventListener('click', () => {
+          const rm = RoomsModule.getRoom();
+          state = createState(rm ? rm.players : [], selectedBotCount);
+          syncAndRender();
+        });
+        document.getElementById('balootNextRoundBtn')?.addEventListener('click', () => {
+          if (!state) return;
+          if (state.phase === 'matchEnd') {
+            const rm = RoomsModule.getRoom();
+            state = createState(rm ? rm.players : [], selectedBotCount);
+          } else {
+            state = createRound(state, null, selectedBotCount);
+          }
+          syncAndRender();
+        });
+        document.getElementById('switchFromBalootBtn')?.addEventListener('click', () => document.getElementById('switchGameTopBtn')?.click());
+      }
+      return { init, createState, syncFromRoom, stop };
+    })();
+    /* ████████  نهاية JS لعبة 11: بلوت  ████████ */
+
     CarromGameModule.init();
+    BalootGameModule.init();
 
     /* -------------------------------------------------------------------------- */
     /* القسم 16: دليل الاستخدام + مراقبة حالة الاتصال الحية (guide-online.js)     */
@@ -10282,5 +11556,9 @@
       });
     })();
   </script>
+  <button type="button" class="focus-exit-fab" id="focusModeExitBtn" aria-label="إنهاء وضع التركيز">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+    <span>إنهاء التركيز</span>
+  </button>
 </body>
 </html>
