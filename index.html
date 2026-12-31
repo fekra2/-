@@ -3897,29 +3897,29 @@
 
               <div class="baloot-middle-row">
                 <div class="baloot-side-seat">
-                  <div class="baloot-seat-tag" id="balootSeatTag3">
-                    <span id="balootSeatName3">الخصم</span>
-                    <span class="dealer-dot hidden-view" id="balootDealer3">الموزع</span>
-                  </div>
-                  <div class="baloot-bid-bubble hidden-view" id="balootBidBubble3"></div>
-                </div>
-
-                <div class="baloot-rug">
-                  <div class="b-trick-area" id="balootTrickArea">
-                    <div class="b-trick-slot-top" id="balootTrickSlot2"></div>
-                    <div class="b-trick-slot-left" id="balootTrickSlot3"></div>
-                    <div class="b-trick-slot-center" id="balootTrickCenter"></div>
-                    <div class="b-trick-slot-right" id="balootTrickSlot1"></div>
-                    <div class="b-trick-slot-bottom" id="balootTrickSlot0"></div>
-                  </div>
-                </div>
-
-                <div class="baloot-side-seat">
                   <div class="baloot-seat-tag" id="balootSeatTag1">
                     <span id="balootSeatName1">الخصم</span>
                     <span class="dealer-dot hidden-view" id="balootDealer1">الموزع</span>
                   </div>
                   <div class="baloot-bid-bubble hidden-view" id="balootBidBubble1"></div>
+                </div>
+
+                <div class="baloot-rug">
+                  <div class="b-trick-area" id="balootTrickArea">
+                    <div class="b-trick-slot-top" id="balootTrickSlot2"></div>
+                    <div class="b-trick-slot-left" id="balootTrickSlot1"></div>
+                    <div class="b-trick-slot-center" id="balootTrickCenter"></div>
+                    <div class="b-trick-slot-right" id="balootTrickSlot3"></div>
+                    <div class="b-trick-slot-bottom" id="balootTrickSlot0"></div>
+                  </div>
+                </div>
+
+                <div class="baloot-side-seat">
+                  <div class="baloot-seat-tag" id="balootSeatTag3">
+                    <span id="balootSeatName3">الخصم</span>
+                    <span class="dealer-dot hidden-view" id="balootDealer3">الموزع</span>
+                  </div>
+                  <div class="baloot-bid-bubble hidden-view" id="balootBidBubble3"></div>
                 </div>
               </div>
 
@@ -10683,6 +10683,8 @@
         s.turn = Number(raw.turn) || 0;
         s.bidRound = Number(raw.bidRound) || 1;
         s.passCount = Number(raw.passCount) || 0;
+        s.pendingHokum = (raw.pendingHokum && typeof raw.pendingHokum === 'object') ? raw.pendingHokum : null;
+        s.hokumWaitCount = Number(raw.hokumWaitCount) || 0;
         s.buyerSeat = typeof raw.buyerSeat === 'number' ? raw.buyerSeat : -1;
         s.multiplier = Number(raw.multiplier) || 1;
         s.trickCount = Number(raw.trickCount) || 0;
@@ -10980,6 +10982,8 @@
           dealer,
           turn: (dealer + 1) % 4,
           passCount: 0,
+          pendingHokum: null,
+          hokumWaitCount: 0,
           floorCard,
           deck,
           hands,
@@ -11059,35 +11063,57 @@
       function applyBid(seat, action, suitChoice) {
         if (!state || state.phase !== 'bidding' || state.turn !== seat) return;
         if (action === 'sun') {
+          const wasOverride = !!state.pendingHokum;
+          state.pendingHokum = null;
+          state.hokumWaitCount = 0;
           state.bidsText[seat] = 'صن';
           completeDeal(seat, 'sun', '');
           setVoiceEvent('صن', 'sun', true);
-        } else if (action === 'hokum') {
+          if (wasOverride) UtilsModule.showToast(state.seats[seat].name + ' اعترض وأخذها صن!');
+        } else if (action === 'hokum' && !state.pendingHokum) {
           const st = state.bidRound === 1 ? state.floorCard.s : (suitChoice || SUITS.find(x => x !== state.floorCard.s));
+          state.pendingHokum = { seat, suit: st };
+          state.hokumWaitCount = 0;
           state.bidsText[seat] = 'حكم ' + SUIT_SYM[st];
-          completeDeal(seat, 'hokum', st);
-          setVoiceEvent('حكم ' + SUIT_NAME[st], 'hokum', true);
+          state.turn = (seat + 1) % 4;
+          state.statusMsg = state.seats[seat].name + ' اشترى حكم ' + SUIT_SYM[st] + ' — تقدر تعترض وتاخذها صن';
+          setVoiceEvent('حكم ' + SUIT_NAME[st], 'hokum', false);
         } else {
-          const passWord = state.bidRound === 1 ? 'بس' : 'ولا';
-          state.bidsText[seat] = '';
-          state.passCount++;
-          if (state.passCount >= 4) {
-            if (state.bidRound === 1) {
-              state.bidRound = 2; state.passCount = 0;
-              state.turn = (state.dealer + 1) % 4;
-              state.bidsText = ['', '', '', ''];
-              state.statusMsg = 'الدورة الثانية (ثاني) — حكم ثاني بلون آخر أو صن أو ولا';
-              setVoiceEvent('ثاني', 'pass', false);
+          if (state.pendingHokum) {
+            state.hokumWaitCount = (state.hokumWaitCount || 0) + 1;
+            if (state.hokumWaitCount >= 3) {
+              const ph = state.pendingHokum;
+              state.pendingHokum = null;
+              state.hokumWaitCount = 0;
+              completeDeal(ph.seat, 'hokum', ph.suit);
+              setVoiceEvent('حكم ' + SUIT_NAME[ph.suit], 'hokum', true);
             } else {
-              UtilsModule.showToast('الكل مرّر — إعادة توزيع الورق');
-              state = createRound(state, null, selectedBotCount);
-              state.statusMsg = 'تمت إعادة التوزيع (ورق) — ابدأ المزايدة';
-              setVoiceEvent('ورق', 'pass', true);
+              state.turn = (seat + 1) % 4;
+              state.statusMsg = 'فرصة اعتراض بصن — دور ' + state.seats[state.turn].name;
+              setVoiceEvent('بس', 'pass', false);
             }
           } else {
-            state.turn = (seat + 1) % 4;
-            state.statusMsg = 'دور ' + state.seats[state.turn].name + ' في المزايدة';
-            setVoiceEvent(passWord, 'pass', false);
+            const passWord = state.bidRound === 1 ? 'بس' : 'ولا';
+            state.bidsText[seat] = '';
+            state.passCount++;
+            if (state.passCount >= 4) {
+              if (state.bidRound === 1) {
+                state.bidRound = 2; state.passCount = 0;
+                state.turn = (state.dealer + 1) % 4;
+                state.bidsText = ['', '', '', ''];
+                state.statusMsg = 'الدورة الثانية (ثاني) — حكم ثاني بلون آخر أو صن أو ولا';
+                setVoiceEvent('ثاني', 'pass', false);
+              } else {
+                UtilsModule.showToast('الكل مرّر — إعادة توزيع الورق');
+                state = createRound(state, null, selectedBotCount);
+                state.statusMsg = 'تمت إعادة التوزيع (ورق) — ابدأ المزايدة';
+                setVoiceEvent('ورق', 'pass', true);
+              }
+            } else {
+              state.turn = (seat + 1) % 4;
+              state.statusMsg = 'دور ' + state.seats[state.turn].name + ' في المزايدة';
+              setVoiceEvent(passWord, 'pass', false);
+            }
           }
         }
         syncAndRender(true);
@@ -11295,6 +11321,9 @@
         const noise = (5 - lvl) * 5;
         const sunTh = 42 + (Math.random() * noise - noise / 2);
         const hokTh = 34 + (Math.random() * noise - noise / 2);
+        if (state.pendingHokum) {
+          return sunScore >= (sunTh + 4) ? { action: 'sun' } : { action: 'pass' };
+        }
         if (sunScore >= sunTh) return { action: 'sun' };
         if (state.bidRound === 1) return hokumScore >= hokTh ? { action: 'hokum', suit: floorSuit } : { action: 'pass' };
         let bestS = '', bestV = -1;
@@ -11340,7 +11369,7 @@
             const c = botChooseCard(state.turn);
             if (c) playCard(state.turn, c.id);
           }
-        }, 560);
+        }, state.phase === 'bidding' ? 1500 : 850);
       }
 
       function renderCardEl(card, opts) {
@@ -11490,27 +11519,31 @@
         const dock = document.getElementById('balootActionsDock');
         dock.innerHTML = '';
         if (state.phase === 'bidding' && state.turn === mySeat) {
+          const isOverride = !!state.pendingHokum;
           const btnSun = document.createElement('button');
-          btnSun.type = 'button'; btnSun.className = 'baloot-act-btn sun'; btnSun.textContent = 'صن';
+          btnSun.type = 'button'; btnSun.className = 'baloot-act-btn sun';
+          btnSun.textContent = isOverride ? 'صن (اعتراض)' : 'صن';
           btnSun.addEventListener('click', () => { showSuitPicker = false; applyBid(mySeat, 'sun'); });
           dock.appendChild(btnSun);
 
-          const btnHok = document.createElement('button');
-          btnHok.type = 'button'; btnHok.className = 'baloot-act-btn hokum';
-          btnHok.textContent = state.bidRound === 1 ? ('حكم ' + SUIT_SYM[state.floorCard.s]) : 'حكم ثاني';
-          btnHok.addEventListener('click', () => {
-            if (state.bidRound === 1) applyBid(mySeat, 'hokum', state.floorCard.s);
-            else { showSuitPicker = !showSuitPicker; renderUI(); }
-          });
-          dock.appendChild(btnHok);
+          if (!isOverride) {
+            const btnHok = document.createElement('button');
+            btnHok.type = 'button'; btnHok.className = 'baloot-act-btn hokum';
+            btnHok.textContent = state.bidRound === 1 ? ('حكم ' + SUIT_SYM[state.floorCard.s]) : 'حكم ثاني';
+            btnHok.addEventListener('click', () => {
+              if (state.bidRound === 1) applyBid(mySeat, 'hokum', state.floorCard.s);
+              else { showSuitPicker = !showSuitPicker; renderUI(); }
+            });
+            dock.appendChild(btnHok);
+          }
 
           const btnPass = document.createElement('button');
           btnPass.type = 'button'; btnPass.className = 'baloot-act-btn';
-          btnPass.textContent = state.bidRound === 1 ? 'بس' : 'ولا';
+          btnPass.textContent = isOverride ? 'بس (تثبيت الحكم)' : (state.bidRound === 1 ? 'بس' : 'ولا');
           btnPass.addEventListener('click', () => { showSuitPicker = false; applyBid(mySeat, 'pass'); });
           dock.appendChild(btnPass);
 
-          if (showSuitPicker && state.bidRound === 2) {
+          if (!isOverride && showSuitPicker && state.bidRound === 2) {
             const sp = document.createElement('div'); sp.className = 'baloot-suit-picker';
             SUITS.filter(s => s !== state.floorCard.s).forEach(s => {
               const sb = document.createElement('button');
