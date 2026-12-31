@@ -3834,6 +3834,7 @@
                   <button type="button" class="baloot-mode-pill" data-pos="opponent">ضدي (خصم)</button>
                 </div>
               </div>
+              <div id="balootPreHostHint" class="hidden-view" style="font-size:11.5px;color:#fde68a;font-weight:700;text-align:center;margin:2px 0 6px;">المضيف فقط يختار عدد البوتات ومكان اللاعبين — يظهر لك التحديث فوراً</div>
               <button type="button" class="baloot-start-btn" id="balootStartMatchBtn">ابدأ الصكة (أول • ورق)</button>
             </div>
 
@@ -3879,10 +3880,10 @@
 
               <!-- خانات المشاريع -->
               <div class="baloot-projects-bar" id="balootProjectsBar">
-                <button type="button" class="baloot-proj-slot" data-proj="سرى" id="bProjSira">سرى</button>
-                <button type="button" class="baloot-proj-slot" data-proj="خمسين" id="bProj50">خمسين</button>
-                <button type="button" class="baloot-proj-slot" data-proj="مية" id="bProj100">مية</button>
-                <button type="button" class="baloot-proj-slot" data-proj="أربعمية" id="bProj400">أربعمية</button>
+                <button type="button" class="baloot-proj-slot" data-proj="سرا" id="bProjSira">سرا</button>
+                <button type="button" class="baloot-proj-slot" data-proj="50" id="bProj50">50</button>
+                <button type="button" class="baloot-proj-slot" data-proj="100" id="bProj100">100</button>
+                <button type="button" class="baloot-proj-slot" data-proj="400" id="bProj400">400</button>
                 <button type="button" class="baloot-proj-slot" data-proj="بلوت" id="bProjBaloot">بلوت</button>
               </div>
 
@@ -10713,9 +10714,9 @@
           const arr = bySuit[s].slice().sort((a, b) => SEQ_ORDER[a.r] - SEQ_ORDER[b.r]);
           let run = arr.length ? [arr[0]] : [];
           const flush = () => {
-            if (run.length >= 5) res.push({ type: 'مية', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: SEQ_ORDER[run[run.length - 1].r] });
-            else if (run.length === 4) res.push({ type: 'خمسين', pts: gameType === 'sun' ? 10 : 5, rank: 2, hi: SEQ_ORDER[run[run.length - 1].r] });
-            else if (run.length === 3) res.push({ type: 'سرى', pts: gameType === 'sun' ? 4 : 2, rank: 1, hi: SEQ_ORDER[run[run.length - 1].r] });
+            if (run.length >= 5) res.push({ type: '100', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: SEQ_ORDER[run[run.length - 1].r] });
+            else if (run.length === 4) res.push({ type: '50', pts: gameType === 'sun' ? 10 : 5, rank: 2, hi: SEQ_ORDER[run[run.length - 1].r] });
+            else if (run.length === 3) res.push({ type: 'سرا', pts: gameType === 'sun' ? 4 : 2, rank: 1, hi: SEQ_ORDER[run[run.length - 1].r] });
           };
           for (let i = 1; i < arr.length; i++) {
             if (SEQ_ORDER[arr[i].r] === SEQ_ORDER[arr[i - 1].r] + 1) run.push(arr[i]);
@@ -10725,8 +10726,8 @@
         }
         for (const r of ['A', 'K', 'Q', 'J', '10']) {
           if ((byRank[r] || 0) === 4) {
-            if (r === 'A' && gameType === 'sun') res.push({ type: 'أربعمية', pts: 40, rank: 4, hi: 99 });
-            else res.push({ type: 'مية', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: 50 + SEQ_ORDER[r] });
+            if (r === 'A' && gameType === 'sun') res.push({ type: '400', pts: 40, rank: 4, hi: 99 });
+            else res.push({ type: '100', pts: gameType === 'sun' ? 20 : 10, rank: 3, hi: 50 + SEQ_ORDER[r] });
           }
         }
         const hasBaloot = gameType === 'hokum' && trumpSuit &&
@@ -10828,6 +10829,8 @@
           projects: [[], [], [], []],
           declaredProjects: [null, null, null, null],
           balootOwnerTeam: -1,
+          balootOwnerSeat: -1,
+          balootFirstPlayed: false,
           balootAnnounced: false,
           scoreUs: prevState ? (prevState.scoreUs || 0) : 0,
           scoreThem: prevState ? (prevState.scoreThem || 0) : 0,
@@ -10868,7 +10871,7 @@
           state.hands[s] = sortHand(state.hands[s], gameType, state.trumpSuit);
           const det = detectProjects(state.hands[s], gameType, state.trumpSuit);
           state.projects[s] = det.projects;
-          if (det.hasBaloot) state.balootOwnerTeam = s % 2;
+          if (det.hasBaloot) { state.balootOwnerTeam = s % 2; state.balootOwnerSeat = s; state.balootFirstPlayed = false; }
           if (state.seats[s].isBot && det.projects.length) state.declaredProjects[s] = bestProject(det.projects);
         }
         state.phase = 'play';
@@ -10895,7 +10898,7 @@
           playDealBurst();
         } else {
           const passWord = state.bidRound === 1 ? 'بس' : 'ولا';
-          state.bidsText[seat] = passWord;
+          state.bidsText[seat] = '';
           speakBaloot(passWord, 'pass');
           state.passCount++;
           if (state.passCount >= 4) {
@@ -10936,7 +10939,8 @@
         if (!pick) { UtilsModule.showToast('ما عندك مشروع ' + (preferredType || '') + ' في يدك حالياً'); return; }
         state.declaredProjects[0] = pick;
         state.bidsText[0] = pick.type + '!';
-        speakBaloot(pick.type, 'win');
+        const voiceMap = { '50': 'خمسين', '100': 'مية', '400': 'أربعمية', 'سرا': 'سرا' };
+        speakBaloot(voiceMap[pick.type] || pick.type, 'win');
         UtilsModule.showToast('أعلنت مشروع: ' + pick.type + ' (+' + pick.pts + ')');
         syncAndRender();
       }
@@ -10996,12 +11000,16 @@
         state.trick.push({ seat, card });
         playCardFoley();
 
-        if (state.gameType === 'hokum' && state.balootOwnerTeam === (seat % 2) && !state.balootAnnounced &&
+        if (state.gameType === 'hokum' && state.balootOwnerSeat === seat && !state.balootAnnounced &&
             card.s === state.trumpSuit && (card.r === 'K' || card.r === 'Q')) {
-          state.balootAnnounced = true;
-          state.bidsText[seat] = 'بلوت!';
-          speakBaloot('بلوت', 'win');
-          UtilsModule.showToast('بلوت! (+2 نقطة عند الحساب)');
+          if (!state.balootFirstPlayed) {
+            state.balootFirstPlayed = true;
+          } else {
+            state.balootAnnounced = true;
+            state.bidsText[seat] = 'بلوت!';
+            speakBaloot('بلوت', 'win');
+            UtilsModule.showToast('بلوت! (+2 نقطة عند الحساب)');
+          }
         }
 
         if (state.trick.length < 4) {
@@ -11164,6 +11172,17 @@
         return div;
       }
 
+      function canControlSetup() {
+        const rm = RoomsModule.getRoom();
+        return !rm || RoomsModule.isHost();
+      }
+      function persistConfig() {
+        const rm = RoomsModule.getRoom();
+        if (!rm || !RoomsModule.isHost()) return;
+        RoomsModule.updateRoomState(r => {
+          r.balootConfig = { botCount: selectedBotCount, friendPosition, matchStarted };
+        });
+      }
       function renderUI() {
         const aiLvl = getAiLevel();
         const tierTxt = 'ذكاء البوت: ' + aiLvl + '/5 (' + AI_TIERS[aiLvl - 1] + ')';
@@ -11171,6 +11190,31 @@
         if (preBadge) preBadge.textContent = tierTxt;
         const aiBadge = document.getElementById('balootAiLevelBadge');
         if (aiBadge) aiBadge.textContent = tierTxt;
+
+        // تقييد إعدادات عدد البوتات ومكان خويك للمضيف فقط مع مزامنة فورية للضيف
+        const isHostCtrl = canControlSetup();
+        document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.bots) === selectedBotCount);
+          b.disabled = !isHostCtrl;
+          b.style.opacity = isHostCtrl ? '' : '0.62';
+          b.style.cursor = isHostCtrl ? '' : 'not-allowed';
+        });
+        document.querySelectorAll('#balootFriendPosRow .baloot-mode-pill').forEach(b => {
+          b.classList.toggle('active', b.dataset.pos === friendPosition);
+          b.disabled = !isHostCtrl;
+          b.style.opacity = isHostCtrl ? '' : '0.62';
+          b.style.cursor = isHostCtrl ? '' : 'not-allowed';
+        });
+        const hostHint = document.getElementById('balootPreHostHint');
+        if (hostHint) hostHint.classList.toggle('hidden-view', isHostCtrl);
+        const startBtn = document.getElementById('balootStartMatchBtn');
+        if (startBtn) {
+          startBtn.disabled = !isHostCtrl;
+          startBtn.style.opacity = isHostCtrl ? '' : '0.6';
+          startBtn.textContent = isHostCtrl ? 'ابدأ الصكة (أول • ورق)' : 'بانتظار المضيف لبدء الصكة...';
+        }
+        const openSetupBtn = document.getElementById('balootOpenSetupBtn');
+        if (openSetupBtn) openSetupBtn.classList.toggle('hidden-view', !isHostCtrl);
 
         const preCard = document.getElementById('balootPreGameCard');
         const activeBar = document.getElementById('balootActiveTopBar');
@@ -11193,8 +11237,8 @@
           if (hokWho) hokWho.textContent = state.gameType === 'hokum' ? (SUIT_SYM[state.trumpSuit] + ' — ' + bName) : '';
         }
 
-        // خانات المشاريع (سرى / خمسين / مية / أربعمية / بلوت)
-        const projMap = { 'سرى': 'bProjSira', 'خمسين': 'bProj50', 'مية': 'bProj100', 'أربعمية': 'bProj400', 'بلوت': 'bProjBaloot' };
+        // خانات المشاريع (سرا / 50 / 100 / 400 / بلوت)
+        const projMap = { 'سرا': 'bProjSira', '50': 'bProj50', '100': 'bProj100', '400': 'bProj400', 'بلوت': 'bProjBaloot' };
         Object.keys(projMap).forEach(k => {
           const el = document.getElementById(projMap[k]);
           if (!el) return;
@@ -11228,7 +11272,8 @@
           if (tag) tag.classList.toggle('is-turn', (state.phase === 'bidding' || state.phase === 'play') && state.turn === s);
           if (dl) dl.classList.toggle('hidden-view', state.dealer !== s);
           if (bb) {
-            if (state.bidsText[s]) { bb.textContent = state.bidsText[s]; bb.classList.remove('hidden-view'); }
+            const bTxt = String(state.bidsText[s] || '').trim();
+            if (bTxt && bTxt !== 'بس' && bTxt !== 'ولا') { bb.textContent = bTxt; bb.classList.remove('hidden-view'); }
             else bb.classList.add('hidden-view');
           }
         }
@@ -11338,16 +11383,23 @@
 
       function syncAndRender() { renderUI(); if (matchStarted) maybeRunBot(); }
       function syncFromRoom(room) {
+        if (room && room.balootConfig && !RoomsModule.isHost()) {
+          if (typeof room.balootConfig.botCount === 'number') selectedBotCount = Math.max(0, Math.min(3, room.balootConfig.botCount));
+          if (room.balootConfig.friendPosition === 'opponent' || room.balootConfig.friendPosition === 'partner') friendPosition = room.balootConfig.friendPosition;
+          if (typeof room.balootConfig.matchStarted === 'boolean') matchStarted = room.balootConfig.matchStarted;
+        }
         if (!state) state = (room && room.balootState) ? room.balootState : createState(room ? room.players : [], selectedBotCount);
         renderUI();
         if (matchStarted) maybeRunBot();
       }
       function startNewMatch() {
+        if (!canControlSetup()) { UtilsModule.showToast('المضيف فقط يقدر يبدأ الصكة'); return; }
         clearTimeout(botTimer);
         const rm = RoomsModule.getRoom();
         matchStarted = true;
         showSuitPicker = false;
         state = createState(rm ? rm.players : [], selectedBotCount);
+        persistConfig();
         playDealBurst();
         speakBaloot('أول', 'pass');
         syncAndRender();
@@ -11359,22 +11411,28 @@
       function init() {
         document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (!canControlSetup()) { UtilsModule.showToast('المضيف فقط يغيّر عدد البوتات'); return; }
             selectedBotCount = Number(btn.dataset.bots);
-            document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(b => b.classList.toggle('active', b === btn));
+            persistConfig();
             SoundFXModule.play('tap');
+            renderUI();
           });
         });
         document.querySelectorAll('#balootFriendPosRow .baloot-mode-pill').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (!canControlSetup()) { UtilsModule.showToast('المضيف فقط يغيّر مكان اللاعبين'); return; }
             friendPosition = btn.dataset.pos === 'opponent' ? 'opponent' : 'partner';
-            document.querySelectorAll('#balootFriendPosRow .baloot-mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+            persistConfig();
             SoundFXModule.play('tap');
+            renderUI();
           });
         });
         document.getElementById('balootStartMatchBtn')?.addEventListener('click', startNewMatch);
         document.getElementById('balootOpenSetupBtn')?.addEventListener('click', () => {
+          if (!canControlSetup()) return;
           clearTimeout(botTimer);
           matchStarted = false;
+          persistConfig();
           renderUI();
         });
         document.getElementById('balootVoiceToggleBtn')?.addEventListener('click', () => {
