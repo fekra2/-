@@ -3004,6 +3004,108 @@
       position: relative; z-index: 4; text-align: center; font-size: 11.5px; font-weight: 800;
       color: #fef3c7; text-shadow: 0 2px 6px rgba(0,0,0,0.85); margin-top: 3px; min-height: 16px;
     }
+
+    /* === إضافات البلوت: خانات المشاريع + المشترى + السوا + إعداد ما قبل الصكة === */
+    .baloot-pregame-card {
+      position: relative; z-index: 8;
+      background: linear-gradient(180deg, #fffdf8 0%, #f8efe0 100%);
+      border: 2px solid #92400e;
+      border-radius: 18px;
+      padding: 16px 14px;
+      margin-bottom: 10px;
+      color: #1c1917;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+    }
+    body.dark-theme .baloot-pregame-card {
+      background: linear-gradient(180deg, #1f1713 0%, #171210 100%);
+      border-color: #b45309;
+      color: #fef3c7;
+    }
+    .baloot-pregame-title {
+      font-size: 16px; font-weight: 900; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .baloot-pregame-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px; font-size: 12.5px; font-weight: 800;
+    }
+    .baloot-seat-mode-row { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .baloot-mode-pill {
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      border: 1.5px solid rgba(146, 64, 14, 0.35);
+      background: #fff; color: #451a03; font-size: 12px; font-weight: 800; font-family: inherit;
+      cursor: pointer; transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+    }
+    body.dark-theme .baloot-mode-pill { background: #29201b; color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
+    .baloot-mode-pill.active { background: #b91c1c; color: #fff; border-color: #991b1b; }
+    .baloot-start-btn {
+      width: 100%; height: 44px; border-radius: 13px; border: none;
+      background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+      color: #fef08a; font-size: 14.5px; font-weight: 900; font-family: inherit;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(127, 29, 29, 0.36);
+      transition: transform 140ms ease;
+    }
+    .baloot-start-btn:active { transform: scale(0.97); }
+
+    /* خانة المشترى (حكم / صن) */
+    .baloot-buyer-strip {
+      position: relative; z-index: 4;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      margin-top: 5px;
+    }
+    .baloot-buyer-slot {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px; padding: 5px 8px; text-align: center;
+      color: #e2e8f0; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      backdrop-filter: blur(6px);
+    }
+    .baloot-buyer-slot.active-hokum {
+      border-color: rgba(248, 113, 113, 0.85); background: rgba(127, 29, 29, 0.88); color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+    .baloot-buyer-slot.active-sun {
+      border-color: rgba(250, 204, 21, 0.85); background: rgba(161, 98, 7, 0.88); color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
+
+    /* خانات المشاريع (سرى / خمسين / مية / أربعمية / بلوت) */
+    .baloot-projects-bar {
+      position: relative; z-index: 4;
+      display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
+      margin: 5px 0 2px;
+    }
+    .baloot-proj-slot {
+      padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.72); color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: inherit; cursor: default;
+      transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+    }
+    .baloot-proj-slot.available {
+      background: rgba(22, 163, 74, 0.9); color: #fff; border-color: #86efac;
+      cursor: pointer; animation: balootPulse 1.3s ease-in-out infinite;
+    }
+    .baloot-proj-slot.declared-us {
+      background: rgba(16, 185, 129, 0.92); color: #fff; border-color: #6ee7b7;
+    }
+    .baloot-proj-slot.declared-them {
+      background: rgba(220, 38, 38, 0.88); color: #fff; border-color: #fca5a5;
+    }
+    @keyframes balootPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .baloot-act-btn.sawa {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff; border-color: #7dd3fc;
+    }
+    .baloot-sound-mini-btn {
+      height: 30px; padding: 0 9px; border-radius: 9px; font-size: 11.5px; font-weight: 800;
+      border: 1px solid rgba(15,23,42,0.14); background: #fff; color: #1e293b; cursor: pointer; font-family: inherit;
+    }
+    body.dark-theme .baloot-sound-mini-btn { background: #1e293b; color: #e2e8f0; border-color: rgba(255,255,255,0.14); }
   </style>
 </head>
 <body>
@@ -3710,21 +3812,43 @@
           <!-- ████████  بداية HTML لعبة 11: بلوت  →  games/game-baloot.js  ████████ -->
           <!-- ========================================================================= -->
           <div class="card hidden-view" id="balootGamePanel" style="margin-bottom:12px;">
-            <div class="baloot-setup-bar">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span style="font-weight:800;">البوتات:</span>
-                <div class="baloot-bot-pills" id="balootBotCountRow">
+            <!-- إعداد ما قبل الصكة: عدد البوتات + مكان خويك (مقابلك / ضدك) -->
+            <div class="baloot-pregame-card" id="balootPreGameCard">
+              <div class="baloot-pregame-title">
+                <span>إعداد طاولة البلوت</span>
+                <span class="baloot-ai-badge" id="balootPreAiBadge">ذكاء البوت: 1/5 (مبتدئ)</span>
+              </div>
+              <div class="baloot-pregame-row">
+                <span>عدد البوتات:</span>
+                <div class="baloot-bot-pills" id="balootPreBotRow">
                   <button type="button" class="baloot-bot-pill" data-bots="0">0</button>
                   <button type="button" class="baloot-bot-pill" data-bots="1">1</button>
                   <button type="button" class="baloot-bot-pill" data-bots="2">2</button>
                   <button type="button" class="baloot-bot-pill active" data-bots="3">3</button>
                 </div>
-                <span class="baloot-ai-badge" id="balootAiLevelBadge">ذكاء البوت: 1/5 (مبتدئ)</span>
               </div>
-              <button type="button" class="btn-secondary" id="balootNewMatchBtn" style="height:30px;padding:0 10px;font-size:11.5px;border-radius:9px;">صكة جديدة</button>
+              <div class="baloot-pregame-row">
+                <span>مكان خويك:</span>
+                <div class="baloot-seat-mode-row" id="balootFriendPosRow">
+                  <button type="button" class="baloot-mode-pill active" data-pos="partner">مقابلي (معي)</button>
+                  <button type="button" class="baloot-mode-pill" data-pos="opponent">ضدي (خصم)</button>
+                </div>
+              </div>
+              <button type="button" class="baloot-start-btn" id="balootStartMatchBtn">ابدأ الصكة (أول • ورق)</button>
             </div>
 
-            <div class="baloot-table-shell" id="balootTableShell">
+            <div class="baloot-setup-bar hidden-view" id="balootActiveTopBar">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="baloot-ai-badge" id="balootAiLevelBadge">ذكاء البوت: 1/5 (مبتدئ)</span>
+                <button type="button" class="baloot-sound-mini-btn" id="balootVoiceToggleBtn">🔊 الأصوات</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="btn-secondary" id="balootOpenSetupBtn" style="height:30px;padding:0 9px;font-size:11px;border-radius:9px;">الإعدادات</button>
+                <button type="button" class="btn-secondary" id="balootNewMatchBtn" style="height:30px;padding:0 10px;font-size:11.5px;border-radius:9px;">صكة جديدة</button>
+              </div>
+            </div>
+
+            <div class="baloot-table-shell hidden-view" id="balootTableShell">
               <div class="baloot-curtain"></div>
               <div class="baloot-decor-table"></div>
               <div class="baloot-decor-lamp"></div>
@@ -3745,6 +3869,21 @@
                   </div>
                 </div>
                 <div class="baloot-contract-chip" id="balootContractChip">المزايدة...</div>
+              </div>
+
+              <!-- خانات المشترى: حكم أو صن -->
+              <div class="baloot-buyer-strip">
+                <div class="baloot-buyer-slot" id="balootBuyerSunSlot">☀️ صن <span id="balootBuyerSunWho"></span></div>
+                <div class="baloot-buyer-slot" id="balootBuyerHokumSlot">👑 حكم <span id="balootBuyerHokumWho"></span></div>
+              </div>
+
+              <!-- خانات المشاريع -->
+              <div class="baloot-projects-bar" id="balootProjectsBar">
+                <button type="button" class="baloot-proj-slot" data-proj="سرى" id="bProjSira">سرى</button>
+                <button type="button" class="baloot-proj-slot" data-proj="خمسين" id="bProj50">خمسين</button>
+                <button type="button" class="baloot-proj-slot" data-proj="مية" id="bProj100">مية</button>
+                <button type="button" class="baloot-proj-slot" data-proj="أربعمية" id="bProj400">أربعمية</button>
+                <button type="button" class="baloot-proj-slot" data-proj="بلوت" id="bProjBaloot">بلوت</button>
               </div>
 
               <div class="baloot-top-seat">
@@ -10437,7 +10576,62 @@
       let state = null;
       let botTimer = null;
       let selectedBotCount = 3;
+      let friendPosition = 'partner'; // 'partner' (seat 2) | 'opponent' (seat 1)
+      let matchStarted = false;
+      let voiceEnabled = true;
       let showSuitPicker = false;
+
+      // === أصوات البلوت العربية (نطق صوتي + مؤثرات ورق حقيقية) ===
+      let bAudioCtx = null;
+      function getBAudio() {
+        if (!voiceEnabled) return null;
+        try {
+          if (!bAudioCtx) bAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (bAudioCtx.state === 'suspended') bAudioCtx.resume().catch(() => {});
+          return bAudioCtx;
+        } catch (e) { return null; }
+      }
+      function playCardFoley() {
+        const ac = getBAudio(); if (!ac) return;
+        try {
+          const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.065), ac.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25)) * 0.28;
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1800; flt.Q.value = 0.9;
+          src.connect(flt); flt.connect(ac.destination); src.start();
+        } catch (e) {}
+      }
+      function playDealBurst() {
+        for (let i = 0; i < 4; i++) setTimeout(playCardFoley, i * 65);
+      }
+      function speakBaloot(phrase, fallbackTone) {
+        if (!voiceEnabled) return;
+        try {
+          if (fallbackTone) {
+            const ac = getBAudio();
+            if (ac) {
+              const o = ac.createOscillator(), g = ac.createGain();
+              o.type = fallbackTone === 'win' ? 'triangle' : 'sine';
+              o.frequency.value = fallbackTone === 'sun' ? 660 : (fallbackTone === 'hokum' ? 440 : (fallbackTone === 'win' ? 587 : 310));
+              g.gain.setValueAtTime(0.08, ac.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.22);
+              o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.23);
+            }
+          }
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window && phrase) {
+            window.speechSynthesis.cancel();
+            const ut = new SpeechSynthesisUtterance(String(phrase));
+            ut.lang = 'ar-SA';
+            ut.rate = 1.05;
+            ut.pitch = 1.0;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const ar = voices.find(v => /ar[-_]?(sa|ae|kw|eg|)/i.test(v.lang));
+            if (ar) ut.voice = ar;
+            window.speechSynthesis.speak(ut);
+          }
+        } catch (e) {}
+      }
 
       function loadAiProfile() {
         const p = UtilsModule.readStorage(AI_KEY, { wins: 0, losses: 0, rating: 100 });
@@ -10577,12 +10771,23 @@
 
       function buildSeats(players, botCount) {
         const list = Array.isArray(players) ? players.filter(Boolean) : [];
+        const me = AuthModule.getCurrentUser();
+        const myP = (me && list.find(p => p.id === me.email)) || list[0] || { id: 'me', name: 'أنت' };
+        const others = list.filter(p => p.id !== myP.id);
         const bCount = Math.max(0, Math.min(3, typeof botCount === 'number' ? botCount : selectedBotCount));
-        const humanSlots = Math.max(1, 4 - bCount);
-        const seats = [];
-        for (let i = 0; i < 4; i++) {
-          if (i < humanSlots && list[i]) seats.push({ id: list[i].id, name: list[i].name || ('لاعب ' + (i + 1)), isBot: false });
-          else seats.push({ id: 'bot_' + i, name: BOT_NAMES[i] || ('بوت ' + (i + 1)), isBot: true });
+        const maxOtherHumans = Math.max(0, 3 - bCount);
+        const order = friendPosition === 'opponent' ? [1, 3, 2] : [2, 1, 3];
+        const seats = [
+          { id: myP.id, name: myP.name || 'أنت', isBot: false },
+          null, null, null
+        ];
+        for (let i = 0; i < order.length; i++) {
+          const seatIdx = order[i];
+          if (i < maxOtherHumans && others[i]) {
+            seats[seatIdx] = { id: others[i].id, name: others[i].name || ('لاعب ' + (seatIdx + 1)), isBot: false };
+          } else {
+            seats[seatIdx] = { id: 'bot_' + seatIdx, name: BOT_NAMES[seatIdx] || ('بوت ' + (seatIdx + 1)), isBot: true };
+          }
         }
         return seats;
       }
@@ -10679,24 +10884,33 @@
         if (!state || state.phase !== 'bidding' || state.turn !== seat) return;
         if (action === 'sun') {
           state.bidsText[seat] = 'صن';
+          speakBaloot('صن', 'sun');
           completeDeal(seat, 'sun', '');
+          playDealBurst();
         } else if (action === 'hokum') {
           const st = state.bidRound === 1 ? state.floorCard.s : (suitChoice || SUITS.find(x => x !== state.floorCard.s));
           state.bidsText[seat] = 'حكم ' + SUIT_SYM[st];
+          speakBaloot('حكم ' + SUIT_NAME[st], 'hokum');
           completeDeal(seat, 'hokum', st);
+          playDealBurst();
         } else {
-          state.bidsText[seat] = state.bidRound === 1 ? 'بس' : 'ولا';
+          const passWord = state.bidRound === 1 ? 'بس' : 'ولا';
+          state.bidsText[seat] = passWord;
+          speakBaloot(passWord, 'pass');
           state.passCount++;
           if (state.passCount >= 4) {
             if (state.bidRound === 1) {
               state.bidRound = 2; state.passCount = 0;
               state.turn = (state.dealer + 1) % 4;
               state.bidsText = ['', '', '', ''];
-              state.statusMsg = 'الدورة الثانية — حكم ثاني بلون آخر أو صن أو ولا';
+              state.statusMsg = 'الدورة الثانية (ثاني) — حكم ثاني بلون آخر أو صن أو ولا';
+              setTimeout(() => speakBaloot('ثاني', 'pass'), 450);
             } else {
               UtilsModule.showToast('الكل مرّر — إعادة توزيع الورق');
+              speakBaloot('ورق', 'pass');
+              playDealBurst();
               state = createRound(state, null, selectedBotCount);
-              state.statusMsg = 'تمت إعادة التوزيع — ابدأ المزايدة';
+              state.statusMsg = 'تمت إعادة التوزيع (ورق) — ابدأ المزايدة';
             }
           } else {
             state.turn = (seat + 1) % 4;
@@ -10708,22 +10922,63 @@
 
       function applyDouble(seat, level) {
         if (!state || state.phase !== 'play' || state.trickCount > 0 || state.trick.length > 0) return;
-        if (level === 2 && state.multiplier < 2) { state.multiplier = 2; state.bidsText[seat] = 'دبل ×2'; }
-        else if (level === 3 && state.gameType === 'hokum' && state.multiplier === 2) { state.multiplier = 3; state.bidsText[seat] = 'ثري ×3'; }
-        else if (level === 4 && state.gameType === 'hokum' && state.multiplier === 3) { state.multiplier = 4; state.bidsText[seat] = 'فور ×4'; }
+        if (level === 2 && state.multiplier < 2) { state.multiplier = 2; state.bidsText[seat] = 'دبل ×2'; speakBaloot('دبل', 'hokum'); }
+        else if (level === 3 && state.gameType === 'hokum' && state.multiplier === 2) { state.multiplier = 3; state.bidsText[seat] = 'ثري ×3'; speakBaloot('ثري', 'hokum'); }
+        else if (level === 4 && state.gameType === 'hokum' && state.multiplier === 3) { state.multiplier = 4; state.bidsText[seat] = 'فور ×4'; speakBaloot('فور', 'hokum'); }
         SoundFXModule.play('tap');
         syncAndRender();
       }
 
-      function declareMyProject() {
+      function declareMyProject(preferredType) {
         if (!state || state.phase !== 'play' || state.trickCount > 0) return;
-        const best = bestProject(state.projects[0]);
-        if (!best) { UtilsModule.showToast('ما عندك مشروع في يدك حالياً'); return; }
-        state.declaredProjects[0] = best;
-        state.bidsText[0] = best.type + '!';
-        SoundFXModule.play('win');
-        UtilsModule.showToast('أعلنت مشروع: ' + best.type + ' (+' + best.pts + ')');
+        const list = state.projects[0] || [];
+        const pick = preferredType ? list.find(p => p.type === preferredType) : bestProject(list);
+        if (!pick) { UtilsModule.showToast('ما عندك مشروع ' + (preferredType || '') + ' في يدك حالياً'); return; }
+        state.declaredProjects[0] = pick;
+        state.bidsText[0] = pick.type + '!';
+        speakBaloot(pick.type, 'win');
+        UtilsModule.showToast('أعلنت مشروع: ' + pick.type + ' (+' + pick.pts + ')');
         syncAndRender();
+      }
+
+      function canClaimSawa(seat) {
+        if (!state || state.phase !== 'play' || state.turn !== seat || state.trick.length > 0) return false;
+        const myHand = state.hands[seat] || [];
+        if (!myHand.length || myHand.length > 5) return false;
+        const others = [0, 1, 2, 3].filter(s => s !== seat).flatMap(s => state.hands[s] || []);
+        // True Sawa: every card in my hand beats all remaining opponent cards of the same suit (and no enemy trumps if non-trump)
+        const enemyTrumps = state.gameType === 'hokum' ? [1, 3].flatMap(s => state.hands[s] || []).filter(c => c.s === state.trumpSuit) : [];
+        return myHand.every(c => {
+          const isTrump = state.gameType === 'hokum' && c.s === state.trumpSuit;
+          if (!isTrump && enemyTrumps.length) return false;
+          const sameSuitOthers = others.filter(o => o.s === c.s);
+          const myStr = cardRankStrength(c, state.gameType, state.trumpSuit);
+          return sameSuitOthers.every(o => myStr >= cardRankStrength(o, state.gameType, state.trumpSuit));
+        });
+      }
+
+      function claimSawa() {
+        if (!state || state.phase !== 'play' || state.turn !== 0) return;
+        if (!canClaimSawa(0)) {
+          SoundFXModule.play('wrong');
+          UtilsModule.showToast('ما تقدر تسوي سوا الحين — باقي أوراق أقوى عند الخصم');
+          return;
+        }
+        // Award all remaining cards + ground (+10) to our team and finish round immediately
+        let remPts = 10; // الأرض
+        for (let s = 0; s < 4; s++) {
+          for (const c of (state.hands[s] || [])) remPts += cardPoints(c, state.gameType, state.trumpSuit);
+          state.hands[s] = [];
+        }
+        const remTricks = 8 - state.trickCount;
+        state.abnatUs += remPts;
+        state.tricksUs += remTricks;
+        state.trick = [];
+        state.trickCount = 8;
+        state.bidsText[0] = 'سوا!';
+        speakBaloot('سوا!', 'win');
+        UtilsModule.showToast('سوا! ربحت جميع الأكلات المتبقية');
+        finishRound();
       }
 
       function playCard(seat, cardId) {
@@ -10739,12 +10994,13 @@
         }
         state.hands[seat] = hand.filter(c => c.id !== cardId);
         state.trick.push({ seat, card });
-        SoundFXModule.play('tap');
+        playCardFoley();
 
         if (state.gameType === 'hokum' && state.balootOwnerTeam === (seat % 2) && !state.balootAnnounced &&
             card.s === state.trumpSuit && (card.r === 'K' || card.r === 'Q')) {
           state.balootAnnounced = true;
           state.bidsText[seat] = 'بلوت!';
+          speakBaloot('بلوت', 'win');
           UtilsModule.showToast('بلوت! (+2 نقطة عند الحساب)');
         }
 
@@ -10760,12 +11016,13 @@
         for (const t of state.trick) pts += cardPoints(t.card, state.gameType, state.trumpSuit);
         const isLast = state.trickCount === 7;
         if (isLast) pts += 10;
+        const guardRoundId = state.roundId;
 
         state.statusMsg = 'الأكلة لـ ' + state.seats[winSeat].name + ' (+' + pts + ' بنط' + (isLast ? ' مع الأرض' : '') + ')';
         renderUI();
         clearTimeout(botTimer);
         botTimer = setTimeout(() => {
-          if (!state || state.phase !== 'play') return;
+          if (!state || state.phase !== 'play' || state.roundId !== guardRoundId) return;
           if (winSeat % 2 === 0) { state.abnatUs += pts; state.tricksUs++; }
           else { state.abnatThem += pts; state.tricksThem++; }
           state.trick = [];
@@ -10885,8 +11142,9 @@
         if (!state || (state.phase !== 'bidding' && state.phase !== 'play')) return;
         const cur = state.seats[state.turn];
         if (!cur || !cur.isBot) return;
+        const guardRoundId = state.roundId;
         botTimer = setTimeout(() => {
-          if (!state) return;
+          if (!state || state.roundId !== guardRoundId) return;
           if (state.phase === 'bidding') {
             const b = botChooseBid(state.turn);
             applyBid(state.turn, b.action, b.suit);
@@ -10907,10 +11165,52 @@
       }
 
       function renderUI() {
-        if (!state) return;
         const aiLvl = getAiLevel();
+        const tierTxt = 'ذكاء البوت: ' + aiLvl + '/5 (' + AI_TIERS[aiLvl - 1] + ')';
+        const preBadge = document.getElementById('balootPreAiBadge');
+        if (preBadge) preBadge.textContent = tierTxt;
         const aiBadge = document.getElementById('balootAiLevelBadge');
-        if (aiBadge) aiBadge.textContent = 'ذكاء البوت: ' + aiLvl + '/5 (' + AI_TIERS[aiLvl - 1] + ')';
+        if (aiBadge) aiBadge.textContent = tierTxt;
+
+        const preCard = document.getElementById('balootPreGameCard');
+        const activeBar = document.getElementById('balootActiveTopBar');
+        const tableShell = document.getElementById('balootTableShell');
+        if (preCard) preCard.classList.toggle('hidden-view', matchStarted);
+        if (activeBar) activeBar.classList.toggle('hidden-view', !matchStarted);
+        if (tableShell) tableShell.classList.toggle('hidden-view', !matchStarted);
+        if (!matchStarted || !state) return;
+
+        // خانات المشترى (حكم / صن)
+        const sunSlot = document.getElementById('balootBuyerSunSlot');
+        const hokSlot = document.getElementById('balootBuyerHokumSlot');
+        const sunWho = document.getElementById('balootBuyerSunWho');
+        const hokWho = document.getElementById('balootBuyerHokumWho');
+        if (sunSlot && hokSlot) {
+          sunSlot.classList.toggle('active-sun', state.gameType === 'sun');
+          hokSlot.classList.toggle('active-hokum', state.gameType === 'hokum');
+          const bName = state.buyerSeat >= 0 ? state.seats[state.buyerSeat].name : '';
+          if (sunWho) sunWho.textContent = state.gameType === 'sun' ? ('— ' + bName) : '';
+          if (hokWho) hokWho.textContent = state.gameType === 'hokum' ? (SUIT_SYM[state.trumpSuit] + ' — ' + bName) : '';
+        }
+
+        // خانات المشاريع (سرى / خمسين / مية / أربعمية / بلوت)
+        const projMap = { 'سرى': 'bProjSira', 'خمسين': 'bProj50', 'مية': 'bProj100', 'أربعمية': 'bProj400', 'بلوت': 'bProjBaloot' };
+        Object.keys(projMap).forEach(k => {
+          const el = document.getElementById(projMap[k]);
+          if (!el) return;
+          el.className = 'baloot-proj-slot';
+          if (k === 'بلوت') {
+            if (state.balootAnnounced) el.classList.add(state.balootOwnerTeam === 0 ? 'declared-us' : 'declared-them');
+            else if (state.balootOwnerTeam === 0 && state.gameType === 'hokum') el.classList.add('available');
+            return;
+          }
+          const decUs = state.declaredProjects.some((p, i) => p && i % 2 === 0 && p.type === k);
+          const decThem = state.declaredProjects.some((p, i) => p && i % 2 === 1 && p.type === k);
+          const hasMine = state.phase === 'play' && state.trickCount === 0 && (state.projects[0] || []).some(p => p.type === k);
+          if (decUs) el.classList.add('declared-us');
+          else if (decThem) el.classList.add('declared-them');
+          else if (hasMine) el.classList.add('available');
+        });
         document.getElementById('balootScoreUs').textContent = String(state.scoreUs || 0);
         document.getElementById('balootScoreThem').textContent = String(state.scoreThem || 0);
         const cChip = document.getElementById('balootContractChip');
@@ -11006,6 +11306,14 @@
             bd.addEventListener('click', () => applyDouble(0, nextM));
             dock.appendChild(bd);
           }
+          if (state.turn === 0 && state.trick.length === 0 && state.hands[0] && state.hands[0].length > 0 && state.hands[0].length <= 5) {
+            const bs = document.createElement('button');
+            bs.type = 'button'; bs.className = 'baloot-act-btn sawa';
+            bs.id = 'balootSawaBtn';
+            bs.textContent = 'سوا!';
+            bs.addEventListener('click', claimSawa);
+            dock.appendChild(bs);
+          }
           if (!dock.children.length) {
             const info = document.createElement('div');
             info.style.cssText = 'color:#e2e8f0;font-size:12px;font-weight:700;padding:4px 8px;';
@@ -11028,37 +11336,73 @@
         }
       }
 
-      function syncAndRender() { renderUI(); maybeRunBot(); }
+      function syncAndRender() { renderUI(); if (matchStarted) maybeRunBot(); }
       function syncFromRoom(room) {
         if (!state) state = (room && room.balootState) ? room.balootState : createState(room ? room.players : [], selectedBotCount);
+        renderUI();
+        if (matchStarted) maybeRunBot();
+      }
+      function startNewMatch() {
+        clearTimeout(botTimer);
+        const rm = RoomsModule.getRoom();
+        matchStarted = true;
+        showSuitPicker = false;
+        state = createState(rm ? rm.players : [], selectedBotCount);
+        playDealBurst();
+        speakBaloot('أول', 'pass');
         syncAndRender();
       }
-      function stop() { clearTimeout(botTimer); botTimer = null; }
+      function stop() {
+        clearTimeout(botTimer); botTimer = null;
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      }
       function init() {
-        document.querySelectorAll('#balootBotCountRow .baloot-bot-pill').forEach(btn => {
+        document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(btn => {
           btn.addEventListener('click', () => {
             selectedBotCount = Number(btn.dataset.bots);
-            document.querySelectorAll('#balootBotCountRow .baloot-bot-pill').forEach(b => b.classList.toggle('active', b === btn));
-            const rm = RoomsModule.getRoom();
-            state = createState(rm ? rm.players : [], selectedBotCount);
-            syncAndRender();
-            UtilsModule.showToast('تم ضبط عدد البوتات إلى: ' + selectedBotCount);
+            document.querySelectorAll('#balootPreBotRow .baloot-bot-pill').forEach(b => b.classList.toggle('active', b === btn));
+            SoundFXModule.play('tap');
           });
         });
-        document.getElementById('balootNewMatchBtn')?.addEventListener('click', () => {
-          const rm = RoomsModule.getRoom();
-          state = createState(rm ? rm.players : [], selectedBotCount);
-          syncAndRender();
+        document.querySelectorAll('#balootFriendPosRow .baloot-mode-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            friendPosition = btn.dataset.pos === 'opponent' ? 'opponent' : 'partner';
+            document.querySelectorAll('#balootFriendPosRow .baloot-mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+            SoundFXModule.play('tap');
+          });
         });
+        document.getElementById('balootStartMatchBtn')?.addEventListener('click', startNewMatch);
+        document.getElementById('balootOpenSetupBtn')?.addEventListener('click', () => {
+          clearTimeout(botTimer);
+          matchStarted = false;
+          renderUI();
+        });
+        document.getElementById('balootVoiceToggleBtn')?.addEventListener('click', () => {
+          voiceEnabled = !voiceEnabled;
+          const b = document.getElementById('balootVoiceToggleBtn');
+          if (b) b.textContent = voiceEnabled ? '🔊 الأصوات' : '🔇 صامت';
+          if (!voiceEnabled) try { window.speechSynthesis.cancel(); } catch (e) {}
+        });
+        document.querySelectorAll('#balootProjectsBar .baloot-proj-slot').forEach(el => {
+          el.addEventListener('click', () => {
+            const pName = el.dataset.proj;
+            if (pName && pName !== 'بلوت' && state && state.phase === 'play' && state.trickCount === 0) {
+              declareMyProject(pName);
+            }
+          });
+        });
+        document.getElementById('balootNewMatchBtn')?.addEventListener('click', startNewMatch);
         document.getElementById('balootNextRoundBtn')?.addEventListener('click', () => {
           if (!state) return;
           if (state.phase === 'matchEnd') {
-            const rm = RoomsModule.getRoom();
-            state = createState(rm ? rm.players : [], selectedBotCount);
+            startNewMatch();
           } else {
+            clearTimeout(botTimer);
             state = createRound(state, null, selectedBotCount);
+            playDealBurst();
+            speakBaloot('ورق', 'pass');
+            syncAndRender();
           }
-          syncAndRender();
         });
         document.getElementById('switchFromBalootBtn')?.addEventListener('click', () => document.getElementById('switchGameTopBtn')?.click());
       }
