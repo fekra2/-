@@ -3000,6 +3000,29 @@
       background: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
     }
     .baloot-suit-btn.red { color: #dc2626; }
+    .baloot-turn-timer {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      background: rgba(15, 23, 42, 0.88); color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.55); font-variant-numeric: tabular-nums;
+      margin-right: 6px; transition: background 150ms ease, border-color 150ms ease;
+    }
+    .baloot-turn-timer.urgent { background: rgba(185, 28, 28, 0.92); color: #fff; border-color: #fca5a5; }
+    .baloot-team-tricks { font-size: 9.5px; color: #e2e8f0; font-weight: 700; opacity: 0.88; margin-top: 1px; }
+    .baloot-sawa-reveal {
+      position: relative; z-index: 6; margin: 6px 0;
+      background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(250, 204, 21, 0.65);
+      border-radius: 14px; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .baloot-sawa-seat {
+      background: rgba(255,255,255,0.06); border-radius: 10px; padding: 5px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .baloot-sawa-seat-name { font-size: 10.5px; font-weight: 800; color: #fef08a; }
+    .baloot-sawa-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+    .baloot-sawa-cards .b-card { width: 34px; height: 48px; margin-left: 0 !important; }
+    .baloot-sawa-cards .b-card .b-corner { font-size: 9px; }
+    .baloot-sawa-cards .b-card .b-center { font-size: 14px; }
     .baloot-status-line {
       position: relative; z-index: 4; text-align: center; font-size: 11.5px; font-weight: 800;
       color: #fef3c7; text-shadow: 0 2px 6px rgba(0,0,0,0.85); margin-top: 3px; min-height: 16px;
@@ -3863,10 +3886,12 @@
                   <div class="baloot-team-pill them">
                     <span class="baloot-team-lbl">لهم</span>
                     <span class="baloot-team-num" id="balootScoreThem">0</span>
+                    <span class="baloot-team-tricks" id="balootTricksThem">أكلات: 0</span>
                   </div>
                   <div class="baloot-team-pill us">
                     <span class="baloot-team-lbl">لنا</span>
                     <span class="baloot-team-num" id="balootScoreUs">0</span>
+                    <span class="baloot-team-tricks" id="balootTricksUs">أكلات: 0</span>
                   </div>
                 </div>
                 <div class="baloot-contract-chip" id="balootContractChip">المزايدة...</div>
@@ -3923,7 +3948,11 @@
                 </div>
               </div>
 
-              <div class="baloot-status-line" id="balootStatusLine">جارٍ توزيع الأوراق...</div>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;position:relative;z-index:4;">
+                <div class="baloot-status-line" id="balootStatusLine">جارٍ توزيع الأوراق...</div>
+                <span class="baloot-turn-timer hidden-view" id="balootTurnTimerPill">⏱ 10ث</span>
+              </div>
+              <div class="baloot-sawa-reveal hidden-view" id="balootSawaRevealBox"></div>
               <div class="baloot-hand-wrap" id="balootMyHand"></div>
               <div class="baloot-actions-dock" id="balootActionsDock"></div>
             </div>
@@ -10577,6 +10606,9 @@
       let state = null;
       let botTimer = null;
       let trickTimer = null;
+      let sawaTimer = null;
+      let turnTimerIv = null;
+      let lastAutoActionKey = '';
       let selectedBotCount = 3;
       let friendPosition = 'partner'; // 'partner' (seat 2) | 'opponent' (seat 1)
       let matchStarted = false;
@@ -10696,6 +10728,11 @@
         s.balootOwnerSeat = typeof raw.balootOwnerSeat === 'number' ? raw.balootOwnerSeat : -1;
         s.balootFirstPlayed = !!raw.balootFirstPlayed;
         s.balootAnnounced = !!raw.balootAnnounced;
+        s.turnDeadline = Number(raw.turnDeadline) || 0;
+        s.sawaReveal = (raw.sawaReveal && typeof raw.sawaReveal === 'object') ? {
+          seat: Number(raw.sawaReveal.seat) || 0,
+          hands: [0, 1, 2, 3].map(i => toArr(raw.sawaReveal.hands && raw.sawaReveal.hands[i]).filter(Boolean))
+        } : null;
         s.scoreUs = Number(raw.scoreUs) || 0;
         s.scoreThem = Number(raw.scoreThem) || 0;
         s.gameType = raw.gameType || '';
@@ -10758,6 +10795,13 @@
             // إذا كان هناك أكلة كاملة (4 أوراق) عند المضيف لأي سبب، نظفها بأمان لمنع التعليق
             if (canControlSetup() && state.phase === 'play' && state.trick.length === 4) {
               scheduleTrickResolve(state.roundId);
+            }
+            if (canControlSetup() && state.phase === 'sawaReveal') {
+              const gId = state.roundId;
+              clearTimeout(sawaTimer);
+              sawaTimer = setTimeout(() => {
+                if (state && state.roundId === gId && state.phase === 'sawaReveal') finishRound();
+              }, 2800);
             }
             renderUI();
             if (matchStarted && canControlSetup()) maybeRunBot();
@@ -11006,6 +11050,8 @@
           balootOwnerSeat: -1,
           balootFirstPlayed: false,
           balootAnnounced: false,
+          turnDeadline: Date.now() + 10000,
+          sawaReveal: null,
           scoreUs: prevState ? (prevState.scoreUs || 0) : 0,
           scoreThem: prevState ? (prevState.scoreThem || 0) : 0,
           lastSummary: '',
@@ -11053,6 +11099,7 @@
         }
         state.phase = 'play';
         state.turn = (state.dealer + 1) % 4;
+        state.turnDeadline = Date.now() + 10000;
         state.trick = [];
         state.trickCount = 0;
         const lbl = gameType === 'sun' ? 'صن' : ('حكم ' + SUIT_SYM[trumpSuit]);
@@ -11076,6 +11123,7 @@
           state.hokumWaitCount = 0;
           state.bidsText[seat] = 'حكم ' + SUIT_SYM[st];
           state.turn = (seat + 1) % 4;
+          state.turnDeadline = Date.now() + 10000;
           state.statusMsg = state.seats[seat].name + ' اشترى حكم ' + SUIT_SYM[st] + ' — تقدر تعترض وتاخذها صن';
           setVoiceEvent('حكم ' + SUIT_NAME[st], 'hokum', false);
         } else {
@@ -11089,6 +11137,7 @@
               setVoiceEvent('حكم ' + SUIT_NAME[ph.suit], 'hokum', true);
             } else {
               state.turn = (seat + 1) % 4;
+              state.turnDeadline = Date.now() + 10000;
               state.statusMsg = 'فرصة اعتراض بصن — دور ' + state.seats[state.turn].name;
               setVoiceEvent('بس', 'pass', false);
             }
@@ -11100,6 +11149,7 @@
               if (state.bidRound === 1) {
                 state.bidRound = 2; state.passCount = 0;
                 state.turn = (state.dealer + 1) % 4;
+                state.turnDeadline = Date.now() + 10000;
                 state.bidsText = ['', '', '', ''];
                 state.statusMsg = 'الدورة الثانية (ثاني) — حكم ثاني بلون آخر أو صن أو ولا';
                 setVoiceEvent('ثاني', 'pass', false);
@@ -11111,6 +11161,7 @@
               }
             } else {
               state.turn = (seat + 1) % 4;
+              state.turnDeadline = Date.now() + 10000;
               state.statusMsg = 'دور ' + state.seats[state.turn].name + ' في المزايدة';
               setVoiceEvent(passWord, 'pass', false);
             }
@@ -11166,6 +11217,7 @@
           UtilsModule.showToast('ما تقدر تسوي سوا الحين — باقي أوراق أقوى عند الخصم');
           return;
         }
+        const revealedHands = [0, 1, 2, 3].map(s => (state.hands[s] || []).slice());
         let remPts = 10;
         for (let s = 0; s < 4; s++) {
           for (const c of (state.hands[s] || [])) remPts += cardPoints(c, state.gameType, state.trumpSuit);
@@ -11174,12 +11226,22 @@
         const remTricks = 8 - state.trickCount;
         if (mySeat % 2 === 0) { state.abnatUs += remPts; state.tricksUs += remTricks; }
         else { state.abnatThem += remPts; state.tricksThem += remTricks; }
+        state.sawaReveal = { seat: mySeat, hands: revealedHands };
         state.trick = [];
         state.trickCount = 8;
+        state.phase = 'sawaReveal';
+        state.turnDeadline = 0;
         state.bidsText[mySeat] = 'سوا!';
+        state.statusMsg = state.seats[mySeat].name + ' أعلن سوا! كشف جميع الأوراق...';
         setVoiceEvent('سوا!', 'win', false);
-        UtilsModule.showToast('سوا! ربحت جميع الأكلات المتبقية');
-        finishRound();
+        UtilsModule.showToast('سوا! تم كشف جميع الأوراق');
+        const guardRoundId = state.roundId;
+        syncAndRender(true);
+        clearTimeout(sawaTimer);
+        sawaTimer = setTimeout(() => {
+          if (!state || state.roundId !== guardRoundId || state.phase !== 'sawaReveal') return;
+          if (canControlSetup()) finishRound();
+        }, 2800);
       }
 
       function scheduleTrickResolve(guardRoundId) {
@@ -11197,6 +11259,7 @@
           state.trick = [];
           state.trickCount++;
           state.turn = winSeat;
+          state.turnDeadline = Date.now() + 10000;
           if (state.trickCount >= 8) finishRound();
           else syncAndRender(true);
         }, 720);
@@ -11232,6 +11295,7 @@
 
         if (state.trick.length < 4) {
           state.turn = (seat + 1) % 4;
+          state.turnDeadline = Date.now() + 10000;
           state.statusMsg = 'دور ' + state.seats[state.turn].name;
           syncAndRender(false);
           return;
@@ -11351,6 +11415,41 @@
         if (winningCards.length) return winningCards.sort((a, b) => cardRankStrength(a, state.gameType, state.trumpSuit) - cardRankStrength(b, state.gameType, state.trumpSuit))[0];
         return legal.slice().sort((a, b) => cardPoints(a, state.gameType, state.trumpSuit) - cardPoints(b, state.gameType, state.trumpSuit))[0];
       }
+      function updateTurnTimerUI() {
+        const pill = document.getElementById('balootTurnTimerPill');
+        if (!pill) return;
+        if (!matchStarted || !state || (state.phase !== 'bidding' && state.phase !== 'play') ||
+            (state.phase === 'play' && state.trick.length >= 4) || !state.turnDeadline) {
+          pill.classList.add('hidden-view');
+          return;
+        }
+        const remMs = Math.max(0, state.turnDeadline - Date.now());
+        const remSec = Math.ceil(remMs / 1000);
+        pill.classList.remove('hidden-view');
+        pill.textContent = '⏱ ' + remSec + 'ث';
+        pill.classList.toggle('urgent', remSec <= 3);
+        if (remMs <= 0) {
+          const mySeat = mySeatIndex();
+          const key = state.roundId + '_' + state.ver + '_' + mySeat;
+          if (state.turn === mySeat && lastAutoActionKey !== key) {
+            lastAutoActionKey = key;
+            if (state.phase === 'play') {
+              const autoCard = botChooseCard(mySeat);
+              if (autoCard) {
+                UtilsModule.showToast('انتهى الوقت — تم لعب الورقة المناسبة تلقائياً');
+                playCard(mySeat, autoCard.id);
+              }
+            } else if (state.phase === 'bidding') {
+              UtilsModule.showToast('انتهى الوقت — تمرير تلقائي');
+              applyBid(mySeat, 'pass');
+            }
+          }
+        }
+      }
+      function ensureTurnTimer() {
+        if (turnTimerIv) return;
+        turnTimerIv = setInterval(updateTurnTimerUI, 250);
+      }
       function maybeRunBot() {
         clearTimeout(botTimer);
         if (!canControlSetup()) return; // المضيف فقط يحرّك البوتات لمنع التعليق والتكرار
@@ -11460,8 +11559,39 @@
 
         const usScore = myTeam === 0 ? state.scoreUs : state.scoreThem;
         const themScore = myTeam === 0 ? state.scoreThem : state.scoreUs;
+        const usTricks = myTeam === 0 ? state.tricksUs : state.tricksThem;
+        const themTricks = myTeam === 0 ? state.tricksThem : state.tricksUs;
         document.getElementById('balootScoreUs').textContent = String(usScore || 0);
         document.getElementById('balootScoreThem').textContent = String(themScore || 0);
+        const tuEl = document.getElementById('balootTricksUs');
+        const ttEl = document.getElementById('balootTricksThem');
+        if (tuEl) tuEl.textContent = 'أكلات: ' + (usTricks || 0);
+        if (ttEl) ttEl.textContent = 'أكلات: ' + (themTricks || 0);
+        const sawaBox = document.getElementById('balootSawaRevealBox');
+        if (sawaBox) {
+          if (state.sawaReveal && state.sawaReveal.hands && (state.phase === 'sawaReveal' || state.phase === 'roundEnd' || state.phase === 'matchEnd')) {
+            sawaBox.classList.remove('hidden-view');
+            sawaBox.innerHTML = '';
+            for (let s = 0; s < 4; s++) {
+              const cardWrap = document.createElement('div');
+              cardWrap.className = 'baloot-sawa-seat';
+              const nm = document.createElement('div');
+              nm.className = 'baloot-sawa-seat-name';
+              nm.textContent = state.seats[s].name + (s === state.sawaReveal.seat ? ' (سوا!)' : '');
+              const row = document.createElement('div');
+              row.className = 'baloot-sawa-cards';
+              const arr = state.sawaReveal.hands[s] || [];
+              arr.forEach(c => row.appendChild(renderCardEl(c, {})));
+              cardWrap.appendChild(nm); cardWrap.appendChild(row);
+              sawaBox.appendChild(cardWrap);
+            }
+          } else {
+            sawaBox.classList.add('hidden-view');
+            sawaBox.innerHTML = '';
+          }
+        }
+        ensureTurnTimer();
+        updateTurnTimerUI();
 
         const cChip = document.getElementById('balootContractChip');
         if (state.gameType) {
@@ -11570,11 +11700,11 @@
             bd.addEventListener('click', () => applyDouble(mySeat, nextM));
             dock.appendChild(bd);
           }
-          if (state.turn === mySeat && state.trick.length === 0 && myHand.length > 0 && myHand.length <= 5) {
+          if (canClaimSawa(mySeat)) {
             const bs = document.createElement('button');
             bs.type = 'button'; bs.className = 'baloot-act-btn sawa';
             bs.id = 'balootSawaBtn';
-            bs.textContent = 'سوا!';
+            bs.textContent = 'سوا! (مضمونة)';
             bs.addEventListener('click', claimSawa);
             dock.appendChild(bs);
           }
@@ -11656,6 +11786,8 @@
       function stop() {
         clearTimeout(botTimer); botTimer = null;
         clearTimeout(trickTimer); trickTimer = null;
+        clearTimeout(sawaTimer); sawaTimer = null;
+        if (turnTimerIv) { clearInterval(turnTimerIv); turnTimerIv = null; }
         detachLiveWatch();
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
       }
